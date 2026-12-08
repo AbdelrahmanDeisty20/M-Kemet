@@ -24,7 +24,7 @@ class ProfessionResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $recordTitleAttribute = 'name_ar';
+    protected static ?string $recordTitleAttribute = 'title_ar';
 
     public static function getNavigationBadge(): ?string
     {

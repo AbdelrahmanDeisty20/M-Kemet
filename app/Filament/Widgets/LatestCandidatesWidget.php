@@ -33,7 +33,7 @@ class LatestCandidatesWidget extends BaseWidget
                     ->label('رقم الهاتف')
                     ->default('-'),
 
-                Tables\Columns\TextColumn::make('profession.name_ar')
+                Tables\Columns\TextColumn::make('profession.title_ar')
                     ->label('المهنة / التخصص')
                     ->default('-')
                     ->badge()

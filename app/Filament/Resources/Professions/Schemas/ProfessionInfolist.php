@@ -17,9 +17,9 @@ class ProfessionInfolist
                     ->icon('heroicon-o-briefcase')
                     ->columns(3)
                     ->schema([
-                        TextEntry::make('name_ar')
+                        TextEntry::make('title_ar')
                             ->label('الاسم بالعربية'),
-                        TextEntry::make('name_en')
+                        TextEntry::make('title_en')
                             ->label('الاسم بالإنجليزية')
                             ->placeholder('-'),
                         TextEntry::make('category')

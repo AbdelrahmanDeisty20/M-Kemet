@@ -12,11 +12,11 @@ class ProfessionForm
     {
         return $schema
             ->components([
-                TextInput::make('name_ar')
+                TextInput::make('title_ar')
                     ->label('اسم المهنة بالعربية')
                     ->required()
                     ->maxLength(255),
-                TextInput::make('name_en')
+                TextInput::make('title_en')
                     ->label('اسم المهنة بالإنجليزية')
                     ->maxLength(255),
                 TextInput::make('category')

@@ -1,0 +1,215 @@
+<?php
+
+namespace Tests\Feature\Filament;
+
+use App\Filament\Resources\Professions\Pages\CreateProfession;
+use App\Filament\Resources\Professions\Pages\EditProfession;
+use App\Filament\Resources\Professions\Pages\ListProfessions;
+use App\Filament\Resources\Professions\Pages\ViewProfession;
+use App\Filament\Resources\UserProfiles\Pages\CreateUserProfile;
+use App\Filament\Resources\UserProfiles\Pages\EditUserProfile;
+use App\Filament\Resources\UserProfiles\Pages\ListUserProfiles;
+use App\Filament\Resources\UserProfiles\Pages\ViewUserProfile;
+use App\Filament\Widgets\LatestCandidatesWidget;
+use App\Models\Country;
+use App\Models\ExperienceLevel;
+use App\Models\Gender;
+use App\Models\Profession;
+use App\Models\Qualification;
+use App\Models\User;
+use App\Models\UserProfile;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class ProfessionAndUserProfileResourceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['app.env' => 'local']);
+
+        $role = Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
+
+        $this->admin = User::create([
+            'name' => 'Admin User',
+            'email' => 'admin@example.com',
+            'phone' => '+201000000001',
+            'user_type' => 'admin',
+            'status' => 'active',
+            'password' => bcrypt('password'),
+        ]);
+        $this->admin->assignRole($role);
+
+        $this->actingAs($this->admin);
+    }
+
+    public function test_user_profile_filament_pages_and_dashboard_widget_render_with_profession_title_ar(): void
+    {
+        $profession = Profession::create([
+            'title_ar' => 'مهندس برمجيات',
+            'title_en' => 'Software Engineer',
+            'category' => 'تكنولوجيا المعلومات',
+            'is_active' => true,
+        ]);
+
+        $country = Country::create(['name_ar' => 'مصر', 'name_en' => 'Egypt', 'code' => 'EG']);
+        $gender = Gender::create(['name_ar' => 'ذكر', 'name_en' => 'Male', 'code' => 'male']);
+        $qualification = Qualification::create(['name_ar' => 'بكالوريوس', 'name_en' => 'Bachelor', 'code' => 'bachelor']);
+        $experienceLevel = ExperienceLevel::create(['name_ar' => 'متوسط', 'name_en' => 'Mid', 'code' => 'mid']);
+
+        $candidate = User::create([
+            'name' => 'أحمد علي',
+            'email' => 'candidate@example.com',
+            'phone' => '+201000000002',
+            'user_type' => 'candidate',
+            'status' => 'active',
+            'password' => bcrypt('password'),
+        ]);
+
+        $profile = UserProfile::create([
+            'user_id' => $candidate->id,
+            'gender_id' => $gender->id,
+            'current_country_id' => $country->id,
+            'qualification_id' => $qualification->id,
+            'profession_id' => $profession->id,
+            'experience_level_id' => $experienceLevel->id,
+            'experience_years' => 3,
+            'willing_to_travel' => true,
+            'status' => 'pending',
+        ]);
+
+        // Exact route from the reported QueryException
+        $this->get('/admin/user-profiles/create')
+            ->assertOk()
+            ->assertSee('مهندس برمجيات');
+
+        $this->get('/admin/user-profiles')
+            ->assertOk()
+            ->assertSee('مهندس برمجيات')
+            ->assertSee('بكالوريوس');
+
+        $this->get("/admin/user-profiles/{$profile->id}")
+            ->assertOk()
+            ->assertSee('مهندس برمجيات')
+            ->assertSee('بكالوريوس');
+
+        $this->get("/admin/user-profiles/{$profile->id}/edit")
+            ->assertOk()
+            ->assertSee('مهندس برمجيات')
+            ->assertSee('بكالوريوس');
+
+        $this->get('/admin')
+            ->assertOk();
+
+        Livewire::test(LatestCandidatesWidget::class)
+            ->assertOk()
+            ->assertCanSeeTableRecords([$profile])
+            ->assertSee('مهندس برمجيات');
+
+        Livewire::test(ListUserProfiles::class)
+            ->assertOk()
+            ->assertCanSeeTableRecords([$profile]);
+
+        Livewire::test(ViewUserProfile::class, ['record' => $profile->getRouteKey()])
+            ->assertOk();
+
+        Livewire::test(EditUserProfile::class, ['record' => $profile->getRouteKey()])
+            ->assertOk();
+    }
+
+    public function test_can_create_user_profile_with_profession_via_filament_form(): void
+    {
+        $profession = Profession::create([
+            'title_ar' => 'محاسب قانوني',
+            'title_en' => 'Chartered Accountant',
+            'category' => 'المالية',
+            'is_active' => true,
+        ]);
+
+        $candidate = User::create([
+            'name' => 'سارة محمود',
+            'email' => 'sara@example.com',
+            'phone' => '+201000000003',
+            'user_type' => 'candidate',
+            'status' => 'active',
+            'password' => bcrypt('password'),
+        ]);
+
+        Livewire::test(CreateUserProfile::class)
+            ->fillForm([
+                'user_id' => $candidate->id,
+                'profession_id' => $profession->id,
+                'experience_years' => 5,
+                'willing_to_travel' => true,
+                'status' => 'approved',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('user_profiles', [
+            'user_id' => $candidate->id,
+            'profession_id' => $profession->id,
+            'experience_years' => 5,
+            'status' => 'approved',
+        ]);
+    }
+
+    public function test_profession_filament_pages_and_crud_work_with_title_ar_and_title_en(): void
+    {
+        $profession = Profession::create([
+            'title_ar' => 'طبيب عام',
+            'title_en' => 'General Practitioner',
+            'category' => 'الطب',
+            'is_active' => true,
+        ]);
+
+        $this->get('/admin/professions')
+            ->assertOk()
+            ->assertSee('طبيب عام')
+            ->assertSee('General Practitioner');
+
+        $this->get('/admin/professions/create')->assertOk();
+
+        $this->get("/admin/professions/{$profession->id}")
+            ->assertOk()
+            ->assertSee('طبيب عام')
+            ->assertSee('General Practitioner');
+
+        $this->get("/admin/professions/{$profession->id}/edit")
+            ->assertOk()
+            ->assertSee('طبيب عام');
+
+        Livewire::test(ListProfessions::class)
+            ->assertOk()
+            ->assertCanSeeTableRecords([$profession]);
+
+        Livewire::test(ViewProfession::class, ['record' => $profession->getRouteKey()])
+            ->assertOk();
+
+        Livewire::test(EditProfession::class, ['record' => $profession->getRouteKey()])
+            ->assertOk();
+
+        Livewire::test(CreateProfession::class)
+            ->fillForm([
+                'title_ar' => 'مهندس مدني',
+                'title_en' => 'Civil Engineer',
+                'category' => 'الهندسة',
+                'is_active' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('professions', [
+            'title_ar' => 'مهندس مدني',
+            'title_en' => 'Civil Engineer',
+            'category' => 'الهندسة',
+        ]);
+    }
+}

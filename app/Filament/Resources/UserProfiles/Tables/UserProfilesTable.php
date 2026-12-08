@@ -21,7 +21,7 @@ class UserProfilesTable
                     ->label('الباحث عن عمل')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('qualification.name_ar')
+                TextColumn::make('qualificationRelation.name_ar')
                     ->label('المؤهل الدراسي')
                     ->searchable()
                     ->badge()
@@ -30,7 +30,7 @@ class UserProfilesTable
                     ->label('التخصص الفرعي')
                     ->searchable()
                     ->limit(30),
-                TextColumn::make('profession.name_ar')
+                TextColumn::make('profession.title_ar')
                     ->label('المهنة')
                     ->searchable()
                     ->badge(),
@@ -71,7 +71,7 @@ class UserProfilesTable
                     ]),
                 SelectFilter::make('qualification_id')
                     ->label('المؤهل الدراسي')
-                    ->relationship('qualification', 'name_ar'),
+                    ->relationship('qualificationRelation', 'name_ar'),
             ])
             ->recordActions([
                 ViewAction::make(),

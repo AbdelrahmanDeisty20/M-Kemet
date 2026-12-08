@@ -44,7 +44,7 @@ class UserProfileInfolist
                     ->icon('heroicon-o-briefcase')
                     ->columns(3)
                     ->schema([
-                        TextEntry::make('qualification.name_ar')
+                        TextEntry::make('qualificationRelation.name_ar')
                             ->label('المؤهل الدراسي')
                             ->badge()
                             ->color('primary')
@@ -52,7 +52,7 @@ class UserProfileInfolist
                         TextEntry::make('sub_specialization')
                             ->label('التخصص الفرعي')
                             ->placeholder('-'),
-                        TextEntry::make('profession.name_ar')
+                        TextEntry::make('profession.title_ar')
                             ->label('المهنة الأساسية')
                             ->badge()
                             ->placeholder('-'),

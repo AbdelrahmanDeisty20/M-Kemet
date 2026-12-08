@@ -46,7 +46,7 @@ class UserProfileForm
                     ->schema([
                         Select::make('qualification_id')
                             ->label('المؤهل الدراسي')
-                            ->relationship('qualification', 'name_ar')
+                            ->relationship('qualificationRelation', 'name_ar')
                             ->searchable()
                             ->preload(),
                         TextInput::make('sub_specialization')
@@ -54,7 +54,7 @@ class UserProfileForm
                             ->maxLength(255),
                         Select::make('profession_id')
                             ->label('المهنة الرئيسية')
-                            ->relationship('profession', 'name_ar')
+                            ->relationship('profession', 'title_ar')
                             ->searchable()
                             ->preload(),
                         TextInput::make('experience_years')

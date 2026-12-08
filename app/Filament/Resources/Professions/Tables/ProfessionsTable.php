@@ -17,11 +17,11 @@ class ProfessionsTable
     {
         return $table
             ->columns([
-                TextColumn::make('name_ar')
+                TextColumn::make('title_ar')
                     ->label('اسم المهنة (عربي)')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('name_en')
+                TextColumn::make('title_en')
                     ->label('اسم المهنة (إنجليزي)')
                     ->searchable(),
                 TextColumn::make('category')
