@@ -74,13 +74,14 @@ class CompanyResourceTest extends TestCase
             ->assertSee('الراتب')
             ->assertSee('السن')
             ->assertSee('الدولة')
+            ->assertDontSee('الحساب المرتبط')
+            ->assertDontSee('المستخدم المسؤول')
             ->assertDontSee('رقم السجل التجاري')
             ->assertDontSee('اعتماد وتفعيل الشركة')
             ->assertDontSee('سبب الرفض');
 
         Livewire::test(CreateCompany::class)
             ->fillForm([
-                'user_id' => null,
                 'company_name' => 'شركة النيل للمقاولات',
                 'industry' => 'المقاولات',
                 'profession_id' => $profession->id,

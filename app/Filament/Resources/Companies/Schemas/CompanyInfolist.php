@@ -65,11 +65,12 @@ class CompanyInfolist
                                 ->schema([
                                     TextEntry::make('user.name')
                                         ->label(fn () => __('admin.responsible_user'))
-                                        ->placeholder(fn () => __('admin.company_no_user_placeholder'))
-                                        ->color(fn ($record) => $record->user_id ? 'primary' : null)
+                                        ->visible(fn ($record) => filled($record->user_id))
+                                        ->color('primary')
                                         ->url(fn ($record) => $record->user_id ? UserResource::getUrl('view', ['record' => $record->user_id]) : null),
                                     TextEntry::make('user.phone')
                                         ->label(fn () => __('admin.phone'))
+                                        ->visible(fn ($record) => filled($record->user_id))
                                         ->copyable()
                                         ->extraAttributes(['dir' => 'ltr'])
                                         ->placeholder('-'),
