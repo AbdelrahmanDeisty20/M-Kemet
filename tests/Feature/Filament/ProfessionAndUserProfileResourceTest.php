@@ -288,8 +288,8 @@ class ProfessionAndUserProfileResourceTest extends TestCase
 
         $bookmark = Bookmark::create(['user_id' => $this->admin->id, 'candidate_id' => $rejectedUser->id]);
 
-        // Status Tabs filtering
-        Livewire::test(ListUserProfiles::class)
+        // Status Tabs filtering & Pending tab count badge
+        $tabsComponent = Livewire::test(ListUserProfiles::class)
             ->assertCanSeeTableRecords([$approvedProfile, $pendingProfile, $rejectedProfile])
             ->set('activeTab', 'approved')
             ->assertCanSeeTableRecords([$approvedProfile])
@@ -300,6 +300,10 @@ class ProfessionAndUserProfileResourceTest extends TestCase
             ->set('activeTab', 'rejected')
             ->assertCanSeeTableRecords([$rejectedProfile])
             ->assertCanNotSeeTableRecords([$approvedProfile, $pendingProfile]);
+
+        $pendingTab = $tabsComponent->instance()->getCachedTabs()['pending'];
+        $this->assertSame('1', $pendingTab->getBadge());
+        $this->assertSame('warning', $pendingTab->getBadgeColor());
 
         // Delete row action next to Edit deletes candidate, user account, docs, video, applications, notifications, and bookmarks
         Livewire::test(ListUserProfiles::class)
