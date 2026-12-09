@@ -16,7 +16,6 @@ class AppNotificationInfolist
                 Section::make(fn () => __('admin.sec_notification_info'))
                     ->icon('heroicon-o-bell')
                     ->columns(['default' => 1, 'sm' => 3])
-                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('user.name')
                             ->label(fn () => __('admin.target_user'))
@@ -30,27 +29,10 @@ class AppNotificationInfolist
                             ->label(fn () => __('admin.is_read'))
                             ->boolean(),
                     ]),
-                Section::make(fn () => __('admin.sec_notification_body'))
-                    ->icon('heroicon-o-chat-bubble-bottom-center-text')
-                    ->columns(['default' => 1, 'sm' => 2])
-                    ->columnSpanFull()
-                    ->schema([
-                        TextEntry::make('title_ar')
-                            ->label(fn () => __('admin.title_ar')),
-                        TextEntry::make('title_en')
-                            ->label(fn () => __('admin.title_en')),
-                        TextEntry::make('message_ar')
-                            ->label(fn () => __('admin.message_ar'))
-                            ->columnSpanFull(),
-                        TextEntry::make('message_en')
-                            ->label(fn () => __('admin.message_en'))
-                            ->columnSpanFull(),
-                    ]),
+
                 Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
                     ->columns(['default' => 1, 'sm' => 2])
-                    ->columnSpanFull()
-                    ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
                             ->label(fn () => __('admin.created_at'))
@@ -60,6 +42,21 @@ class AppNotificationInfolist
                             ->label(fn () => __('admin.updated_at'))
                             ->since()
                             ->tooltip(fn ($record) => $record->updated_at?->format('Y-m-d H:i:s')),
+                    ]),
+
+                Section::make(fn () => __('admin.sec_notification_body'))
+                    ->icon('heroicon-o-chat-bubble-bottom-center-text')
+                    ->columns(['default' => 1, 'md' => 2])
+                    ->columnSpanFull()
+                    ->schema([
+                        TextEntry::make('title_ar')
+                            ->label(fn () => __('admin.title_ar')),
+                        TextEntry::make('title_en')
+                            ->label(fn () => __('admin.title_en')),
+                        TextEntry::make('message_ar')
+                            ->label(fn () => __('admin.message_ar')),
+                        TextEntry::make('message_en')
+                            ->label(fn () => __('admin.message_en')),
                     ]),
             ]);
     }

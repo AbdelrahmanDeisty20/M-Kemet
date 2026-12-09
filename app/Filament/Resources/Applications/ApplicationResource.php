@@ -24,6 +24,8 @@ class ApplicationResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?string $recordTitleAttribute = 'code';
 
     public static function getNavigationBadge(): ?string

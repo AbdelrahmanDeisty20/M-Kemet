@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Filament\Resources\Companies\Pages\ViewCompany;
+use App\Filament\Resources\UserProfiles\Pages\ViewUserProfile;
 use App\Filament\Widgets\CandidateStatusChartWidget;
+use Filament\Facades\Filament;
 use App\Filament\Widgets\LatestCandidatesWidget;
 use App\Filament\Widgets\StatsOverviewWidget;
 use App\Filament\Widgets\UsersRegistrationChartWidget;
@@ -275,5 +278,166 @@ class AdminBilingualAndAllResourcesTest extends TestCase
             $this->get($route)->assertOk();
             $this->withSession(['locale' => 'en'])->get($route)->assertOk();
         }
+    }
+
+    public function test_sidebar_hides_extra_resources_and_keeps_core_navigation(): void
+    {
+        $this->app->forgetScopedInstances();
+        app()->setLocale('ar');
+
+        $panel = Filament::getPanel('admin');
+        $navLabels = collect($panel->getNavigation())
+            ->flatMap(fn ($group) => collect($group->getItems())->map(fn ($item) => $item->getLabel()))
+            ->values()
+            ->all();
+
+        $this->assertContains('الباحثون عن عمل', $navLabels);
+        $this->assertContains('الشركات', $navLabels);
+        $this->assertContains('إدارة التنبيهات والإشعارات', $navLabels);
+        $this->assertNotContains('حسابات المستخدمين', $navLabels);
+        $this->assertNotContains('الفيديوهات التعريفية', $navLabels);
+        $this->assertNotContains('المستندات المرفوعة', $navLabels);
+        $this->assertNotContains('طلبات التواصل والتوظيف', $navLabels);
+        $this->assertNotContains('المفضلة والمحفوظات', $navLabels);
+
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('التنبيهات والإشعارات')
+            ->assertDontSee('حسابات المستخدمين')
+            ->assertDontSee('الفيديوهات التعريفية')
+            ->assertDontSee('المستندات المرفوعة')
+            ->assertDontSee('المفضلة والمحفوظات');
+
+        $this->app->forgetScopedInstances();
+
+        $this->withSession(['locale' => 'en'])
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Notifications')
+            ->assertDontSee('User Accounts')
+            ->assertDontSee('Intro Videos')
+            ->assertDontSee('Uploaded Documents')
+            ->assertDontSee('Bookmarks &amp; Saved', false);
+    }
+
+    public function test_candidate_view_handles_documents_video_moderation_and_application_status_changes(): void
+    {
+        $profession = Profession::create(['title_ar' => 'نجار', 'title_en' => 'Carpenter', 'category' => 'Crafts']);
+        $country = Country::create(['name_ar' => 'الإمارات', 'name_en' => 'UAE', 'code' => 'AE']);
+
+        $candidateUser = User::create([
+            'name'       => 'محمود كامل',
+            'email'      => 'mahmoud@test.com',
+            'phone'      => '+201033333333',
+            'country_id' => $country->id,
+            'user_type'  => 'candidate',
+            'status'     => 'active',
+            'password'   => bcrypt('password'),
+        ]);
+
+        $profile = UserProfile::create([
+            'user_id'            => $candidateUser->id,
+            'current_country_id' => $country->id,
+            'profession_id'      => $profession->id,
+            'status'             => 'pending',
+        ]);
+
+        $doc = Document::create([
+            'user_id'       => $candidateUser->id,
+            'document_type' => 'cv',
+            'file_path'     => 'cvs/mahmoud.pdf',
+            'disk'          => 'private',
+            'is_approved'   => false,
+        ]);
+
+        $video = Video::create([
+            'user_id'    => $candidateUser->id,
+            'video_path' => 'videos/mahmoud.mp4',
+            'status'     => 'pending',
+        ]);
+
+        $company = Company::create([
+            'user_id'       => null,
+            'company_name'  => 'Gulf Builders',
+            'profession_id' => $profession->id,
+            'country_id'    => $country->id,
+            'salary'        => 6000,
+            'age'           => '22-35',
+        ]);
+
+        $application = Application::create([
+            'company_id'           => $company->id,
+            'candidate_profile_id' => $profile->id,
+            'status'               => 'pending',
+            'notes'                => 'Waiting review',
+        ]);
+
+        // Candidate view renders video section, document section, compact cards, and contact requests
+        $this->get("/admin/user-profiles/{$profile->id}")
+            ->assertOk()
+            ->assertSee('الفيديو التعريفي للمرشح')
+            ->assertSee('قائمة المستندات المرفوعة التفصيلية')
+            ->assertSee('Gulf Builders')
+            ->assertSee($application->code);
+
+        // Approve All action from ViewUserProfile
+        Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->callAction('approve_all')
+            ->assertRedirect();
+
+        $this->assertEquals('approved', $profile->fresh()->status);
+        $this->assertTrue((bool) $doc->fresh()->is_approved);
+        $this->assertEquals('approved', $video->fresh()->status);
+
+        // Reject Partial action from ViewUserProfile
+        Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->callAction('reject_partial', data: [
+                "reject_doc_{$doc->id}" => true,
+                "reason_doc_{$doc->id}" => 'CV blurry',
+                'reject_video'          => true,
+                'reason_video'          => 'Low audio',
+                'profile_reason'        => 'Please re-upload CV and video',
+            ])
+            ->assertRedirect();
+
+        $this->assertEquals('rejected', $profile->fresh()->status);
+        $this->assertFalse((bool) $doc->fresh()->is_approved);
+        $this->assertEquals('CV blurry', $doc->fresh()->rejection_reason);
+        $this->assertEquals('rejected', $video->fresh()->status);
+        $this->assertEquals('Low audio', $video->fresh()->rejection_reason);
+
+        // Change Application status inside Candidate's ApplicationsRelationManager
+        Livewire::test(\App\Filament\Resources\UserProfiles\RelationManagers\ApplicationsRelationManager::class, [
+            'ownerRecord' => $profile,
+            'pageClass'   => ViewUserProfile::class,
+        ])
+            ->callTableAction('change_status', $application, [
+                'status' => 'accepted',
+                'notes'  => 'Interview scheduled',
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $this->assertEquals('accepted', $application->fresh()->status);
+        $this->assertEquals('Interview scheduled', $application->fresh()->notes);
+
+        // Change Application status inside Company's ApplicationsRelationManager
+        Livewire::test(\App\Filament\Resources\Companies\RelationManagers\ApplicationsRelationManager::class, [
+            'ownerRecord' => $company,
+            'pageClass'   => ViewCompany::class,
+        ])
+            ->callTableAction('change_status', $application, [
+                'status' => 'completed',
+                'notes'  => 'Contract signed',
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $this->assertEquals('completed', $application->fresh()->status);
+        $this->assertEquals('Contract signed', $application->fresh()->notes);
+
+        // Translation parity check
+        $arKeys = array_keys(require lang_path('ar/admin.php'));
+        $enKeys = array_keys(require lang_path('en/admin.php'));
+        $this->assertSame([], array_diff($arKeys, $enKeys));
+        $this->assertSame([], array_diff($enKeys, $arKeys));
     }
 }

@@ -96,6 +96,16 @@ class UserProfile extends Model
         return $this->hasMany(Application::class, 'candidate_profile_id');
     }
 
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class, 'user_id', 'user_id');
+    }
+
+    public function video(): HasOne
+    {
+        return $this->hasOne(Video::class, 'user_id', 'user_id');
+    }
+
     // Accessors
     public function getAgeAttribute(): ?int
     {

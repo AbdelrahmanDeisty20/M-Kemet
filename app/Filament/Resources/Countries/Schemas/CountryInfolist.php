@@ -15,8 +15,7 @@ class CountryInfolist
             ->components([
                 Section::make(fn () => __('admin.sec_country_details'))
                     ->icon('heroicon-o-globe-alt')
-                    ->columns(['default' => 1, 'sm' => 3])
-                    ->columnSpanFull()
+                    ->columns(['default' => 1, 'sm' => 2])
                     ->schema([
                         TextEntry::make('name_ar')
                             ->label(fn () => __('admin.country_name_ar')),
@@ -34,8 +33,6 @@ class CountryInfolist
                 Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
                     ->columns(['default' => 1, 'sm' => 2])
-                    ->columnSpanFull()
-                    ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
                             ->label(fn () => __('admin.added_at'))

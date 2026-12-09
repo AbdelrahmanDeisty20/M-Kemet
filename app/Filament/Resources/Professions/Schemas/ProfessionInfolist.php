@@ -15,8 +15,7 @@ class ProfessionInfolist
             ->components([
                 Section::make(fn () => __('admin.sec_profession_details'))
                     ->icon('heroicon-o-briefcase')
-                    ->columns(['default' => 1, 'sm' => 3])
-                    ->columnSpanFull()
+                    ->columns(['default' => 1, 'sm' => 2])
                     ->schema([
                         TextEntry::make('title_ar')
                             ->label(fn () => __('admin.profession_title_ar')),
@@ -35,8 +34,6 @@ class ProfessionInfolist
                 Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
                     ->columns(['default' => 1, 'sm' => 2])
-                    ->columnSpanFull()
-                    ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
                             ->label(fn () => __('admin.added_at'))

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Filament\Resources\Applications\ApplicationResource;
 use App\Filament\Resources\Companies\CompanyResource;
 use App\Filament\Resources\Documents\DocumentResource;
+use App\Filament\Resources\UserProfiles\UserProfileResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Application;
 use App\Models\User;
@@ -47,7 +48,10 @@ class AdminNotificationService
             $color = 'success';
             $icon = 'heroicon-o-user-plus';
 
-            $viewUrl = DocumentResource::getUrl('view', ['record' => $user->id]);
+            $profileId = $user->profile()->value('id');
+            $viewUrl = $profileId
+                ? UserProfileResource::getUrl('view', ['record' => $profileId])
+                : DocumentResource::getUrl('view', ['record' => $user->id]);
         }
 
         Notification::make()
@@ -119,7 +123,10 @@ class AdminNotificationService
               . "📌 الوثائق المرفوعة: {$uploadedText}\n"
               . "⏳ الوثائق المتبقية / المفقودة: {$missingText}";
 
-        $viewUrl = DocumentResource::getUrl('view', ['record' => $user->id]);
+        $profileId = $user->profile()->value('id');
+        $viewUrl = $profileId
+            ? UserProfileResource::getUrl('view', ['record' => $profileId])
+            : DocumentResource::getUrl('view', ['record' => $user->id]);
 
         Notification::make()
             ->title($title)
@@ -192,7 +199,9 @@ class AdminNotificationService
               . "👤 الباحث عن العمل: {$candidateName} (📱 هاتف: {$candidatePhone})\n"
               . "📝 الملاحظات: {$notesText}";
 
-        $viewUrl = ApplicationResource::getUrl('view', ['record' => $application->id]);
+        $viewUrl = $application->candidate_profile_id
+            ? UserProfileResource::getUrl('view', ['record' => $application->candidate_profile_id])
+            : ApplicationResource::getUrl('view', ['record' => $application->id]);
 
         Notification::make()
             ->title($title)

@@ -53,8 +53,7 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotificationsPolling('30s')
             ->navigationGroups([
                 'user_management'    => NavigationGroup::make(fn () => __('admin.nav_user_management')),
-                'content_documents'  => NavigationGroup::make(fn () => __('admin.nav_content_documents')),
-                'contact_requests'   => NavigationGroup::make(fn () => __('admin.nav_contact_requests')),
+                'notifications'      => NavigationGroup::make(fn () => __('admin.nav_notifications')),
                 'data_references'    => NavigationGroup::make(fn () => __('admin.nav_data_references')),
                 'access_permissions' => NavigationGroup::make(fn () => __('admin.nav_access_permissions')),
             ])

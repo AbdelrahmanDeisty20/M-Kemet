@@ -15,8 +15,7 @@ class QualificationInfolist
             ->components([
                 Section::make(fn () => __('admin.sec_qualification_details'))
                     ->icon('heroicon-o-academic-cap')
-                    ->columns(['default' => 1, 'sm' => 3])
-                    ->columnSpanFull()
+                    ->columns(['default' => 1, 'sm' => 2])
                     ->schema([
                         TextEntry::make('name_ar')
                             ->label(fn () => __('admin.qualification_name_ar')),
@@ -38,8 +37,6 @@ class QualificationInfolist
                 Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
                     ->columns(['default' => 1, 'sm' => 2])
-                    ->columnSpanFull()
-                    ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
                             ->label(fn () => __('admin.added_at'))

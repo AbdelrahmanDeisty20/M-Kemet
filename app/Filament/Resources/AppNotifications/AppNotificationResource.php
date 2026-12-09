@@ -51,7 +51,7 @@ class AppNotificationResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return __('admin.nav_contact_requests');
+        return __('admin.nav_notifications');
     }
 
     public static function getNavigationLabel(): string

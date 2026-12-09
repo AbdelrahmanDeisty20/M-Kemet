@@ -9,6 +9,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class VideoInfolist
@@ -20,7 +21,6 @@ class VideoInfolist
                 Section::make(fn () => __('admin.sec_video_owner'))
                     ->icon('heroicon-o-user')
                     ->columns(['default' => 1, 'sm' => 2])
-                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('user.name')
                             ->label(fn () => __('admin.full_name'))
@@ -32,42 +32,31 @@ class VideoInfolist
                             ->placeholder('-'),
                     ]),
 
-                Section::make(fn () => __('admin.sec_intro_video'))
-                    ->icon('heroicon-o-video-camera')
-                    ->columnSpanFull()
-                    ->schema([
-                        ViewEntry::make('video_player')
-                            ->label(fn () => __('admin.play_video'))
-                            ->view('filament.resources.documents.video-player')
-                            ->columnSpanFull(),
-                    ]),
-
                 Section::make(fn () => __('admin.sec_video_status'))
                     ->icon('heroicon-o-check-badge')
                     ->columns(['default' => 1, 'sm' => 2])
-                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('status')
                             ->label(fn () => __('admin.video_status'))
                             ->badge()
-                            ->color(fn (string $state): string => match ($state) {
+                            ->color(fn (?string $state): string => match ($state) {
                                 'approved' => 'success',
                                 'pending'  => 'warning',
                                 'rejected' => 'danger',
                                 default    => 'gray',
                             })
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
+                            ->formatStateUsing(fn (?string $state): string => match ($state) {
                                 'approved' => __('admin.status_approved'),
                                 'pending'  => __('admin.status_pending'),
                                 'rejected' => __('admin.status_rejected'),
-                                default    => $state,
+                                default    => $state ?? '-',
                             })
                             ->suffixAction(
                                 Action::make('changeVideoStatus')
                                     ->label(fn () => __('admin.change_video_status'))
                                     ->icon('heroicon-o-pencil-square')
                                     ->color('warning')
-                                    ->form([
+                                    ->schema([
                                         Select::make('status')
                                             ->label(fn () => __('admin.new_video_status'))
                                             ->options([
@@ -77,16 +66,18 @@ class VideoInfolist
                                             ])
                                             ->default(fn ($record) => $record->status ?? 'pending')
                                             ->required()
-                                            ->reactive(),
+                                            ->live(),
                                         TextInput::make('rejection_reason')
                                             ->label(fn () => __('admin.rejection_reason'))
-                                            ->visible(fn ($get) => $get('status') === 'rejected')
-                                            ->required(fn ($get) => $get('status') === 'rejected'),
+                                            ->visible(fn (Get $get): bool => $get('status') === 'rejected')
+                                            ->required(fn (Get $get): bool => $get('status') === 'rejected'),
                                     ])
-                                    ->action(function ($record, array $data) {
+                                    ->action(function ($record, array $data): void {
                                         $record->update([
                                             'status'           => $data['status'],
-                                            'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? __('admin.status_rejected')) : null,
+                                            'rejection_reason' => $data['status'] === 'rejected'
+                                                ? ($data['rejection_reason'] ?? __('admin.status_rejected'))
+                                                : null,
                                         ]);
 
                                         Notification::make()
@@ -98,15 +89,20 @@ class VideoInfolist
                         TextEntry::make('rejection_reason')
                             ->label(fn () => __('admin.rejection_reason'))
                             ->placeholder(fn () => __('admin.no_rejection_reason'))
-                            ->visible(fn ($record) => $record?->status === 'rejected')
-                            ->columnSpanFull(),
+                            ->visible(fn ($record): bool => $record?->status === 'rejected'),
+                    ]),
+
+                Section::make(fn () => __('admin.sec_intro_video'))
+                    ->icon('heroicon-o-video-camera')
+                    ->schema([
+                        ViewEntry::make('video_player')
+                            ->label(fn () => __('admin.play_video'))
+                            ->view('filament.resources.documents.video-player'),
                     ]),
 
                 Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
                     ->columns(['default' => 1, 'sm' => 2])
-                    ->columnSpanFull()
-                    ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
                             ->label(fn () => __('admin.created_at'))
