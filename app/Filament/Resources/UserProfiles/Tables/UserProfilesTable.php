@@ -6,72 +6,108 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class UserProfilesTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
+            ->striped()
             ->columns([
                 TextColumn::make('user.name')
-                    ->label('الباحث عن عمل')
-                    ->searchable()
+                    ->label(fn () => __('admin.job_seeker'))
+                    ->weight(FontWeight::Bold)
+                    ->description(fn ($record) => $record->user?->phone)
+                    ->searchable(query: function (Builder $query, string $search) {
+                        $query->whereHas('user', fn (Builder $q) => $q
+                            ->where('name', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', "%{$search}%"));
+                    })
                     ->sortable(),
-                TextColumn::make('qualificationRelation.name_ar')
-                    ->label('المؤهل الدراسي')
-                    ->searchable()
+                TextColumn::make('profession.title')
+                    ->label(fn () => __('admin.profession'))
                     ->badge()
-                    ->color('info'),
-                TextColumn::make('sub_specialization')
-                    ->label('التخصص الفرعي')
-                    ->searchable()
-                    ->limit(30),
-                TextColumn::make('profession.title_ar')
-                    ->label('المهنة')
-                    ->searchable()
-                    ->badge(),
+                    ->color('info')
+                    ->description(fn ($record) => $record->sub_specialization)
+                    ->placeholder('-')
+                    ->searchable(query: function (Builder $query, string $search) {
+                        $query->where('sub_specialization', 'like', "%{$search}%")
+                            ->orWhereHas('profession', fn (Builder $q) => $q
+                                ->where('title_ar', 'like', "%{$search}%")
+                                ->orWhere('title_en', 'like', "%{$search}%"));
+                    }),
+                TextColumn::make('qualificationRelation.name')
+                    ->label(fn () => __('admin.qualification'))
+                    ->badge()
+                    ->color('primary')
+                    ->placeholder('-')
+                    ->searchable(query: function (Builder $query, string $search) {
+                        $query->whereHas('qualificationRelation', fn (Builder $q) => $q
+                            ->where('name_ar', 'like', "%{$search}%")
+                            ->orWhere('name_en', 'like', "%{$search}%"));
+                    }),
                 TextColumn::make('experience_years')
-                    ->label('سنوات الخبرة')
+                    ->label(fn () => __('admin.experience_years'))
                     ->numeric()
                     ->sortable()
-                    ->suffix(' سنة'),
+                    ->suffix(fn () => __('admin.years_suffix')),
                 TextColumn::make('expected_salary')
-                    ->label('الراتب المتوقع')
+                    ->label(fn () => __('admin.expected_salary'))
                     ->numeric()
-                    ->sortable(),
+                    ->sortable()
+                    ->placeholder('-')
+                    ->toggleable(),
                 IconColumn::make('willing_to_travel')
-                    ->label('مستعد للسفر')
-                    ->boolean(),
+                    ->label(fn () => __('admin.willing_to_travel'))
+                    ->boolean()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
-                    ->label('حالة الملف')
+                    ->label(fn () => __('admin.profile_status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'approved' => 'success',
                         'pending'  => 'warning',
                         'rejected' => 'danger',
                         default    => 'gray',
+                    })
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'approved' => __('admin.status_approved'),
+                        'pending'  => __('admin.status_pending'),
+                        'rejected' => __('admin.status_rejected'),
+                        default    => $state,
                     }),
                 TextColumn::make('created_at')
-                    ->label('تاريخ التسجيل')
-                    ->dateTime('Y-m-d')
+                    ->label(fn () => __('admin.created_at'))
+                    ->since()
+                    ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->label('الحالة')
+                    ->label(fn () => __('admin.status'))
                     ->options([
-                        'approved' => 'معتمد',
-                        'pending'  => 'قيد المراجعة',
-                        'rejected' => 'مرفوض',
+                        'approved' => __('admin.status_approved'),
+                        'pending'  => __('admin.status_pending'),
+                        'rejected' => __('admin.status_rejected'),
                     ]),
                 SelectFilter::make('qualification_id')
-                    ->label('المؤهل الدراسي')
-                    ->relationship('qualificationRelation', 'name_ar'),
+                    ->label(fn () => __('admin.qualification'))
+                    ->relationship('qualificationRelation', fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
+                    ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
+                    ->preload(),
+                SelectFilter::make('profession_id')
+                    ->label(fn () => __('admin.profession'))
+                    ->relationship('profession', fn () => app()->getLocale() === 'en' ? 'title_en' : 'title_ar')
+                    ->getOptionLabelFromRecordUsing(fn ($record) => $record->title)
+                    ->preload(),
             ])
             ->recordActions([
                 ViewAction::make(),

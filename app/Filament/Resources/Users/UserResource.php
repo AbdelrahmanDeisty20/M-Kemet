@@ -40,7 +40,7 @@ class UserResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'إدارة المستخدمين والباحثين';
+        return __('admin.nav_user_management');
     }
 
     public static function getNavigationLabel(): string

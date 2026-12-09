@@ -18,39 +18,40 @@ class ViewVideo extends ViewRecord
     {
         return [
             Action::make('change_status')
-                ->label('تغير حالة الفيديو')
+                ->label(fn () => __('admin.change_video_status'))
                 ->icon('heroicon-o-pencil-square')
                 ->color('warning')
                 ->form([
                     Select::make('status')
-                        ->label('الحالة الجديدة للفيديو')
+                        ->label(fn () => __('admin.new_video_status'))
                         ->options([
-                            'approved' => 'معتمد',
-                            'pending'  => 'قيد المراجعة',
-                            'rejected' => 'مرفوض',
+                            'approved' => __('admin.status_approved'),
+                            'pending'  => __('admin.status_pending'),
+                            'rejected' => __('admin.status_rejected'),
                         ])
                         ->default(fn ($record) => $record->status)
                         ->required()
                         ->reactive(),
                     TextInput::make('rejection_reason')
-                        ->label('سبب الرفض')
-                        ->visible(fn ($get) => $get('status') === 'rejected'),
+                        ->label(fn () => __('admin.rejection_reason'))
+                        ->visible(fn ($get) => $get('status') === 'rejected')
+                        ->required(fn ($get) => $get('status') === 'rejected'),
                 ])
                 ->action(function (array $data) {
                     $video = $this->getRecord();
                     $video->update([
                         'status'           => $data['status'],
-                        'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? 'تم رفض الفيديو') : null,
+                        'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? __('admin.status_rejected')) : null,
                     ]);
 
                     Notification::make()
-                        ->title('تم تحديث حالة الفيديو التعريفي بنجاح')
+                        ->title(__('admin.video_updated_msg'))
                         ->success()
                         ->send();
                 }),
 
             EditAction::make()
-                ->label('تعديل التفاصيل'),
+                ->label(fn () => __('admin.edit_details')),
         ];
     }
 }

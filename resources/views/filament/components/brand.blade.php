@@ -1,6 +1,6 @@
-<div style="display: flex; align-items: center; gap: 10px; max-height: 38px; overflow: hidden; width: 100%;">
-    <img src="{{ asset('images/logo.png') }}" alt="M-Kemet Logo" style="height: 32px; width: 32px; max-height: 32px; max-width: 32px; object-fit: contain; flex-shrink: 0;" />
-    <span style="font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" class="text-slate-900 dark:text-white">
-        {{ app()->getLocale() === 'ar' ? 'منصة أم كميت | M-Kemet' : 'M-Kemet Platform' }}
+<div class="flex items-center gap-2.5 max-h-10 overflow-hidden w-full">
+    <img src="{{ asset('images/logo.png') }}" alt="{{ __('admin.brand_name') }}" class="h-8 w-8 object-contain shrink-0" />
+    <span class="text-sm font-bold whitespace-nowrap overflow-hidden text-ellipsis text-slate-900 dark:text-white">
+        {{ __('admin.brand_name') }}
     </span>
 </div>

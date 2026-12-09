@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Professions\Schemas;
 
 use Filament\Infolists\Components\IconEntry;
-use Filament\Schemas\Components\Section;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class ProfessionInfolist
@@ -13,35 +13,39 @@ class ProfessionInfolist
     {
         return $schema
             ->components([
-                Section::make('تفاصيل المهنة والتخصص')
+                Section::make(fn () => __('admin.sec_profession_details'))
                     ->icon('heroicon-o-briefcase')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 3])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('title_ar')
-                            ->label('الاسم بالعربية'),
+                            ->label(fn () => __('admin.profession_title_ar')),
                         TextEntry::make('title_en')
-                            ->label('الاسم بالإنجليزية')
+                            ->label(fn () => __('admin.profession_title_en'))
                             ->placeholder('-'),
                         TextEntry::make('category')
-                            ->label('التصنيف الرئيسي')
+                            ->label(fn () => __('admin.category'))
                             ->badge()
                             ->color('info'),
                         IconEntry::make('is_active')
-                            ->label('حالة التفعيل')
+                            ->label(fn () => __('admin.activation_status'))
                             ->boolean(),
                     ]),
 
-                Section::make('سجل النظام')
+                Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
-                            ->label('تاريخ الإضافة')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.added_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i:s')),
                         TextEntry::make('updated_at')
-                            ->label('آخر تحديث')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.updated_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->updated_at?->format('Y-m-d H:i:s')),
                     ]),
             ]);
     }

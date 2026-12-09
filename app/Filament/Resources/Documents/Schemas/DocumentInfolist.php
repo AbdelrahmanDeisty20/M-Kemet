@@ -2,14 +2,14 @@
 
 namespace App\Filament\Resources\Documents\Schemas;
 
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Actions\Action;
 use Filament\Infolists\Components\RepeatableEntry;
-use Filament\Schemas\Components\Section;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class DocumentInfolist
@@ -18,19 +18,21 @@ class DocumentInfolist
     {
         return $schema
             ->components([
-                Section::make('بيانات صاحب المستندات والباحث عن العمل')
+                Section::make(fn () => __('admin.sec_documents_info'))
                     ->icon('heroicon-o-user')
-                    ->columns(4)
+                    ->columns(['default' => 1, 'sm' => 3])
                     ->columnSpanFull()
                     ->schema([
                         TextEntry::make('name')
-                            ->label('اسم المرشح / المستخدم')
+                            ->label(fn () => __('admin.job_seeker'))
                             ->default(fn ($record) => $record->phone ?? '-'),
                         TextEntry::make('phone')
-                            ->label('رقم الهاتف')
+                            ->label(fn () => __('admin.phone'))
+                            ->copyable()
+                            ->extraAttributes(['dir' => 'ltr'])
                             ->placeholder('-'),
                         TextEntry::make('candidateProfile.status')
-                            ->label('حالة تفعيل الباحث عن العمل')
+                            ->label(fn () => __('admin.profile_status'))
                             ->badge()
                             ->color(fn ($state): string => match ($state) {
                                 'approved' => 'success',
@@ -39,29 +41,29 @@ class DocumentInfolist
                                 default    => 'gray',
                             })
                             ->formatStateUsing(fn ($state): string => match ($state) {
-                                'approved' => 'مفعل / مقبول',
-                                'pending'  => 'قيد المراجعة',
-                                'rejected' => 'مرفوض',
-                                default    => $state ?? 'غير محدد',
+                                'approved' => __('admin.status_approved'),
+                                'pending'  => __('admin.status_pending'),
+                                'rejected' => __('admin.status_rejected'),
+                                default    => $state ?? __('admin.status_not_set'),
                             })
                             ->suffixAction(
                                 Action::make('changeCandidateStatus')
-                                    ->label('تغيير الحالة')
+                                    ->label(fn () => __('admin.change_candidate_status'))
                                     ->icon('heroicon-o-pencil-square')
                                     ->color('primary')
                                     ->form([
                                         Select::make('status')
-                                            ->label('الحالة الجديدة لملف الباحث عن العمل')
+                                            ->label(fn () => __('admin.new_candidate_status'))
                                             ->options([
-                                                'approved' => 'مفعل / مقبول',
-                                                'pending'  => 'قيد المراجعة',
-                                                'rejected' => 'مرفوض',
+                                                'approved' => __('admin.status_approved'),
+                                                'pending'  => __('admin.status_pending'),
+                                                'rejected' => __('admin.status_rejected'),
                                             ])
                                             ->default(fn ($record) => $record->candidateProfile?->status ?? 'pending')
                                             ->required()
                                             ->reactive(),
                                         TextInput::make('rejection_reason')
-                                            ->label('سبب الرفض')
+                                            ->label(fn () => __('admin.rejection_reason'))
                                             ->visible(fn ($get) => $get('status') === 'rejected')
                                             ->required(fn ($get) => $get('status') === 'rejected'),
                                     ])
@@ -69,11 +71,11 @@ class DocumentInfolist
                                         if ($record->candidateProfile) {
                                             $record->candidateProfile->update([
                                                 'status'           => $data['status'],
-                                                'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? 'تم رفض الملف') : null,
+                                                'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? __('admin.status_rejected')) : null,
                                             ]);
 
                                             Notification::make()
-                                                ->title('تم تحديث حالة ملف الباحث عن عمل بنجاح')
+                                                ->title(__('admin.candidate_status_updated_msg'))
                                                 ->success()
                                                 ->send();
                                         }
@@ -81,14 +83,14 @@ class DocumentInfolist
                             ),
                     ]),
 
-                Section::make('الفيديو التعريفي للمرشح (Intro Video) 🎥')
+                Section::make(fn () => __('admin.sec_intro_video'))
                     ->icon('heroicon-o-video-camera')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 3])
                     ->columnSpanFull()
                     ->visible(fn ($record) => $record?->video !== null)
                     ->schema([
                         TextEntry::make('video.status')
-                            ->label('حالة تفعيل الفيديو')
+                            ->label(fn () => __('admin.video_status'))
                             ->badge()
                             ->color(fn (string $state): string => match ($state) {
                                 'approved' => 'success',
@@ -97,29 +99,29 @@ class DocumentInfolist
                                 default    => 'gray',
                             })
                             ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'approved' => 'معتمد',
-                                'pending'  => 'قيد المراجعة',
-                                'rejected' => 'مرفوض',
+                                'approved' => __('admin.status_approved'),
+                                'pending'  => __('admin.status_pending'),
+                                'rejected' => __('admin.status_rejected'),
                                 default    => $state,
                             })
                             ->suffixAction(
                                 Action::make('changeVideoStatus')
-                                    ->label('تغيير حالة الفيديو')
+                                    ->label(fn () => __('admin.change_video_status'))
                                     ->icon('heroicon-o-pencil-square')
                                     ->color('warning')
                                     ->form([
                                         Select::make('status')
-                                            ->label('الحالة الجديدة للفيديو')
+                                            ->label(fn () => __('admin.new_video_status'))
                                             ->options([
-                                                'approved' => 'معتمد',
-                                                'pending'  => 'قيد المراجعة',
-                                                'rejected' => 'مرفوض',
+                                                'approved' => __('admin.status_approved'),
+                                                'pending'  => __('admin.status_pending'),
+                                                'rejected' => __('admin.status_rejected'),
                                             ])
                                             ->default(fn ($record) => $record->video?->status ?? 'pending')
                                             ->required()
                                             ->reactive(),
                                         TextInput::make('rejection_reason')
-                                            ->label('سبب الرفض')
+                                            ->label(fn () => __('admin.rejection_reason'))
                                             ->visible(fn ($get) => $get('status') === 'rejected')
                                             ->required(fn ($get) => $get('status') === 'rejected'),
                                     ])
@@ -127,45 +129,45 @@ class DocumentInfolist
                                         if ($record->video) {
                                             $record->video->update([
                                                 'status'           => $data['status'],
-                                                'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? 'تم رفض الفيديو') : null,
+                                                'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? __('admin.status_rejected')) : null,
                                             ]);
 
                                             Notification::make()
-                                                ->title('تم تحديث حالة الفيديو التعريفي بنجاح')
+                                                ->title(__('admin.video_updated_msg'))
                                                 ->success()
                                                 ->send();
                                         }
                                     })
                             ),
                         TextEntry::make('video.duration_seconds')
-                            ->label('مدة الفيديو')
-                            ->suffix(' ثانية')
+                            ->label(fn () => __('admin.video_duration'))
+                            ->suffix(fn () => __('admin.seconds_suffix'))
                             ->placeholder('-'),
                         TextEntry::make('video.file_size_mb')
-                            ->label('حجم الملف')
+                            ->label(fn () => __('admin.video_size'))
                             ->suffix(' MB')
                             ->placeholder('-'),
                         TextEntry::make('video.rejection_reason')
-                            ->label('سبب الرفض المسجل للفيديو')
-                            ->placeholder('لا يوجد سبب رفض')
+                            ->label(fn () => __('admin.rejection_reason'))
+                            ->placeholder(fn () => __('admin.no_rejection_reason'))
                             ->visible(fn ($record) => $record->video?->status === 'rejected')
                             ->columnSpanFull(),
                         ViewEntry::make('video_player')
-                            ->label('معاينة ومشاهدة الفيديو')
+                            ->label(fn () => __('admin.preview_video'))
                             ->view('filament.resources.documents.video-player')
                             ->columnSpanFull(),
                     ]),
 
-                Section::make('قائمة المستندات المرفوعة التفصيلية')
+                Section::make(fn () => __('admin.sec_documents_list'))
                     ->icon('heroicon-o-document-text')
                     ->columnSpanFull()
                     ->schema([
                         RepeatableEntry::make('documents')
-                            ->label('المستندات المرفوعة')
-                            ->columns(2)
+                            ->label(fn () => __('admin.uploaded_documents'))
+                            ->columns(['default' => 1, 'sm' => 2])
                             ->schema([
                                 TextEntry::make('document_type')
-                                    ->label('نوع المستند')
+                                    ->label(fn () => __('admin.document_type'))
                                     ->badge()
                                     ->color(fn (string $state): string => match ($state) {
                                         'cv'             => 'success',
@@ -175,46 +177,53 @@ class DocumentInfolist
                                         default          => 'gray',
                                     })
                                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                                        'cv'             => 'السيرة الذاتية (CV)',
-                                        'national_id'    => 'الهوية الوطنية',
-                                        'passport'       => 'جواز السفر',
-                                        'personal_photo' => 'صورة شخصية',
+                                        'cv'             => __('admin.doc_cv'),
+                                        'national_id'    => __('admin.doc_national_id'),
+                                        'passport'       => __('admin.doc_passport'),
+                                        'personal_photo' => __('admin.doc_personal_photo'),
                                         default          => $state,
                                     }),
 
                                 TextEntry::make('is_approved')
-                                    ->label('حالة الاعتماد بالحاعدة البيانات')
+                                    ->label(fn () => __('admin.status'))
                                     ->badge()
-                                    ->state(fn ($record) => $record->is_approved ? 'مقبول / معتمد' : ($record->rejection_reason ? 'مرفوض' : 'قيد المراجعة'))
-                                    ->color(fn (string $state) => match (true) {
-                                        str_contains($state, 'مقبول')  => 'success',
-                                        str_contains($state, 'مرفوض') => 'danger',
-                                        default                       => 'warning',
+                                    ->state(fn ($record) => $record->is_approved
+                                        ? 'approved'
+                                        : ($record->rejection_reason ? 'rejected' : 'pending'))
+                                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                                        'approved' => __('admin.status_approved'),
+                                        'rejected' => __('admin.status_rejected'),
+                                        default    => __('admin.status_pending'),
+                                    })
+                                    ->color(fn (string $state): string => match ($state) {
+                                        'approved' => 'success',
+                                        'rejected' => 'danger',
+                                        default    => 'warning',
                                     })
                                     ->suffixAction(
                                         Action::make('changeDocumentStatus')
-                                            ->label('تغيير حالة المستند')
+                                            ->label(fn () => __('admin.change_document_status'))
                                             ->icon('heroicon-o-pencil-square')
                                             ->color('primary')
                                             ->form([
                                                 Select::make('status')
-                                                    ->label('الحالة الجديدة للمستند')
+                                                    ->label(fn () => __('admin.new_document_status'))
                                                     ->options([
-                                                        'approved' => 'مقبول / معتمد',
-                                                        'pending'  => 'قيد المراجعة',
-                                                        'rejected' => 'مرفوض',
+                                                        'approved' => __('admin.status_approved'),
+                                                        'pending'  => __('admin.status_pending'),
+                                                        'rejected' => __('admin.status_rejected'),
                                                     ])
                                                     ->default(fn ($record) => $record->is_approved ? 'approved' : ($record->rejection_reason ? 'rejected' : 'pending'))
                                                     ->required()
                                                     ->reactive(),
                                                 TextInput::make('rejection_reason')
-                                                    ->label('سبب الرفض')
+                                                    ->label(fn () => __('admin.rejection_reason'))
                                                     ->visible(fn ($get) => $get('status') === 'rejected')
                                                     ->required(fn ($get) => $get('status') === 'rejected'),
                                             ])
                                             ->action(function ($record, array $data) {
                                                 $isApproved = $data['status'] === 'approved';
-                                                $rejectionReason = $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? 'تم رفض المستند') : null;
+                                                $rejectionReason = $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? __('admin.status_rejected')) : null;
 
                                                 $record->update([
                                                     'is_approved'      => $isApproved,
@@ -222,20 +231,20 @@ class DocumentInfolist
                                                 ]);
 
                                                 Notification::make()
-                                                    ->title('تم تحديث حالة المستند بنجاح')
+                                                    ->title(__('admin.document_status_updated_msg'))
                                                     ->success()
                                                     ->send();
                                             })
                                     ),
 
                                 ViewEntry::make('file_preview')
-                                    ->label('معاينة وتحميل المستند')
+                                    ->label(fn () => __('admin.file_preview'))
                                     ->view('filament.resources.documents.document-file-preview')
                                     ->columnSpanFull(),
 
                                 TextEntry::make('rejection_reason')
-                                    ->label('سبب الرفض المسجل')
-                                    ->placeholder('لا يوجد سبب رفض')
+                                    ->label(fn () => __('admin.rejection_reason'))
+                                    ->placeholder(fn () => __('admin.no_rejection_reason'))
                                     ->columnSpanFull(),
                             ]),
                     ]),

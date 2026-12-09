@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\UserProfiles\Schemas;
 
 use Filament\Infolists\Components\IconEntry;
-use Filament\Schemas\Components\Section;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class UserProfileInfolist
@@ -13,89 +13,112 @@ class UserProfileInfolist
     {
         return $schema
             ->components([
-                Section::make('البيانات العامة والشخصية')
+                Section::make(fn () => __('admin.sec_user_info'))
                     ->icon('heroicon-o-user')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 3])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('user.name')
-                            ->label('اسم الباحث عن عمل')
+                            ->label(fn () => __('admin.full_name'))
                             ->placeholder('-'),
                         TextEntry::make('user.email')
-                            ->label('البريد الإلكتروني')
+                            ->label(fn () => __('admin.email'))
+                            ->copyable()
+                            ->extraAttributes(['dir' => 'ltr'])
                             ->placeholder('-'),
                         TextEntry::make('user.phone')
-                            ->label('رقم الهاتف')
+                            ->label(fn () => __('admin.phone'))
+                            ->copyable()
+                            ->extraAttributes(['dir' => 'ltr'])
                             ->placeholder('-'),
                         TextEntry::make('birth_date')
-                            ->label('تاريخ الميلاد')
+                            ->label(fn () => __('admin.birth_date'))
                             ->date('Y-m-d')
+                            ->extraAttributes(['dir' => 'ltr'])
                             ->placeholder('-'),
-                        TextEntry::make('genderRelation.name_ar')
-                            ->label('الجنس')
+                        TextEntry::make('genderRelation.name')
+                            ->label(fn () => __('admin.gender'))
                             ->badge()
                             ->color('info')
                             ->placeholder('-'),
-                        TextEntry::make('currentCountry.name_ar')
-                            ->label('الدولة الحالية')
+                        TextEntry::make('currentCountry.name')
+                            ->label(fn () => __('admin.current_country'))
                             ->placeholder('-'),
                     ]),
 
-                Section::make('البيانات المهنية والمؤهلات')
+                Section::make(fn () => __('admin.sec_professional_info'))
                     ->icon('heroicon-o-briefcase')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 3])
+                    ->columnSpanFull()
                     ->schema([
-                        TextEntry::make('qualificationRelation.name_ar')
-                            ->label('المؤهل الدراسي')
+                        TextEntry::make('qualificationRelation.name')
+                            ->label(fn () => __('admin.qualification'))
                             ->badge()
                             ->color('primary')
                             ->placeholder('-'),
                         TextEntry::make('sub_specialization')
-                            ->label('التخصص الفرعي')
+                            ->label(fn () => __('admin.sub_specialization'))
                             ->placeholder('-'),
-                        TextEntry::make('profession.title_ar')
-                            ->label('المهنة الأساسية')
+                        TextEntry::make('profession.title')
+                            ->label(fn () => __('admin.main_profession'))
                             ->badge()
+                            ->color('info')
                             ->placeholder('-'),
-                        TextEntry::make('experience_years')
-                            ->label('سنوات الخبرة')
-                            ->suffix(' سنة')
-                            ->placeholder('-'),
-                        TextEntry::make('experienceLevel.name_ar')
-                            ->label('مستوى الخبرة')
-                            ->placeholder('-'),
-                        TextEntry::make('expected_salary')
-                            ->label('الراتب المتوقع')
-                            ->numeric()
-                            ->suffix(' ريال/جنيه')
-                            ->placeholder('-'),
-                        IconEntry::make('willing_to_travel')
-                            ->label('مستعد للسفر بالخارج')
-                            ->boolean(),
-                        TextEntry::make('targetCountries.name_ar')
-                            ->label('الدول المستهدفة')
+                        TextEntry::make('professions.title')
+                            ->label(fn () => __('admin.secondary_professions'))
                             ->badge()
                             ->color('gray')
                             ->placeholder('-'),
+                        TextEntry::make('experience_years')
+                            ->label(fn () => __('admin.experience_years'))
+                            ->suffix(fn () => __('admin.years_suffix'))
+                            ->placeholder('-'),
+                        TextEntry::make('experienceLevel.name')
+                            ->label(fn () => __('admin.experience_level'))
+                            ->placeholder('-'),
+                        TextEntry::make('expected_salary')
+                            ->label(fn () => __('admin.expected_salary'))
+                            ->numeric()
+                            ->placeholder('-'),
+                        IconEntry::make('willing_to_travel')
+                            ->label(fn () => __('admin.willing_to_travel'))
+                            ->boolean(),
+                        TextEntry::make('targetCountries.name')
+                            ->label(fn () => __('admin.target_countries'))
+                            ->badge()
+                            ->color('gray')
+                            ->placeholder('-'),
+                        TextEntry::make('skills')
+                            ->label(fn () => __('admin.skills'))
+                            ->badge()
+                            ->color('info')
+                            ->placeholder('-'),
+                        TextEntry::make('languages')
+                            ->label(fn () => __('admin.languages'))
+                            ->badge()
+                            ->color('success')
+                            ->placeholder('-'),
                     ]),
 
-                Section::make('الفيديو التعريفي للمرشح (Intro Video)')
+                Section::make(fn () => __('admin.sec_intro_video'))
                     ->icon('heroicon-o-video-camera')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 3])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('user.video.admin_stream_url')
-                            ->label('مشاهدة / رابط الفيديو')
+                            ->label(fn () => __('admin.video_watch_link'))
                             ->url(fn ($record) => $record?->user?->video?->admin_stream_url, shouldOpenInNewTab: true)
-                            ->placeholder('لم يتم رفع فيديو تعريفي بعد'),
+                            ->placeholder(fn () => __('admin.video_no_upload')),
                         TextEntry::make('user.video.duration_seconds')
-                            ->label('مدة الفيديو')
-                            ->suffix(' ثانية')
+                            ->label(fn () => __('admin.video_duration'))
+                            ->suffix(fn () => __('admin.seconds_suffix'))
                             ->placeholder('-'),
                         TextEntry::make('user.video.file_size_mb')
-                            ->label('حجم الملف')
+                            ->label(fn () => __('admin.video_size'))
                             ->suffix(' MB')
                             ->placeholder('-'),
                         TextEntry::make('user.video.status')
-                            ->label('حالة اعتماد الفيديو')
+                            ->label(fn () => __('admin.video_status'))
                             ->badge()
                             ->color(fn ($state) => match ($state) {
                                 'approved' => 'success',
@@ -104,28 +127,29 @@ class UserProfileInfolist
                                 default    => 'gray',
                             })
                             ->formatStateUsing(fn ($state) => match ($state) {
-                                'approved' => 'معتمد',
-                                'pending'  => 'قيد المراجعة',
-                                'rejected' => 'مرفوض',
-                                default    => 'لا يوجد فيديو',
+                                'approved' => __('admin.status_approved'),
+                                'pending'  => __('admin.status_pending'),
+                                'rejected' => __('admin.status_rejected'),
+                                default    => __('admin.video_no_upload'),
                             }),
                         TextEntry::make('user.video.rejection_reason')
-                            ->label('سبب رفض الفيديو (إن وجد)')
-                            ->placeholder('لا يوجد')
+                            ->label(fn () => __('admin.rejection_reason'))
+                            ->placeholder(fn () => __('admin.no_rejection_reason'))
                             ->visible(fn ($record) => $record?->user?->video?->status === 'rejected')
                             ->columnSpanFull(),
                     ]),
 
-                Section::make('الملف التعريفي والتقييم')
+                Section::make(fn () => __('admin.sec_profile_status'))
                     ->icon('heroicon-o-document-text')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('summary')
-                            ->label('ملخص الباحث عن عمل')
+                            ->label(fn () => __('admin.summary'))
                             ->placeholder('-')
                             ->columnSpanFull(),
                         TextEntry::make('status')
-                            ->label('حالة الملف')
+                            ->label(fn () => __('admin.profile_status'))
                             ->badge()
                             ->color(fn (string $state): string => match ($state) {
                                 'approved' => 'success',
@@ -134,29 +158,32 @@ class UserProfileInfolist
                                 default    => 'gray',
                             })
                             ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'approved' => 'معتمد',
-                                'pending'  => 'قيد المراجعة',
-                                'rejected' => 'مرفوض',
+                                'approved' => __('admin.status_approved'),
+                                'pending'  => __('admin.status_pending'),
+                                'rejected' => __('admin.status_rejected'),
                                 default    => $state,
                             }),
                         TextEntry::make('rejection_reason')
-                            ->label('سبب الرفض (إن وجد)')
-                            ->placeholder('لا يوجد')
+                            ->label(fn () => __('admin.rejection_reason'))
+                            ->placeholder(fn () => __('admin.no_rejection_reason'))
                             ->visible(fn ($record) => $record?->status === 'rejected')
                             ->columnSpanFull(),
                     ]),
 
-                Section::make('معلومات النظام والتواريخ')
+                Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
-                            ->label('تاريخ الإنشاء')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.created_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i:s')),
                         TextEntry::make('updated_at')
-                            ->label('تاريخ آخر تحديث')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.updated_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->updated_at?->format('Y-m-d H:i:s')),
                     ]),
             ]);
     }

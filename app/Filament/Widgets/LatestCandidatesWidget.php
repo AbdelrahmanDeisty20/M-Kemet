@@ -14,33 +14,33 @@ class LatestCandidatesWidget extends BaseWidget
     protected static ?int $sort = 4;
     protected int | string | array $columnSpan = 'full';
 
-    protected static ?string $heading = 'أحدث طلبات انضمام الباحثين عن عمل';
-
     public function table(Table $table): Table
     {
         return $table
+            ->heading(fn () => __('admin.widget_latest_candidates'))
             ->query(
-                UserProfile::query()->latest('created_at')->limit(5)
+                UserProfile::query()->with(['user', 'profession'])->latest('created_at')->limit(5)
             )
             ->columns([
                 Tables\Columns\TextColumn::make('user.name')
-                    ->label('الاسم الكامل')
+                    ->label(fn () => __('admin.full_name'))
                     ->searchable()
                     ->default('-')
                     ->weight('bold'),
 
                 Tables\Columns\TextColumn::make('user.phone')
-                    ->label('رقم الهاتف')
+                    ->label(fn () => __('admin.phone'))
+                    ->extraAttributes(['dir' => 'ltr'])
                     ->default('-'),
 
-                Tables\Columns\TextColumn::make('profession.title_ar')
-                    ->label('المهنة / التخصص')
+                Tables\Columns\TextColumn::make('profession.title')
+                    ->label(fn () => __('admin.profession'))
                     ->default('-')
                     ->badge()
                     ->color('info'),
 
                 Tables\Columns\TextColumn::make('status')
-                    ->label('حالة الاعتماد')
+                    ->label(fn () => __('admin.profile_status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'approved' => 'success',
@@ -49,20 +49,21 @@ class LatestCandidatesWidget extends BaseWidget
                         default    => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'approved' => 'معتمد',
-                        'pending'  => 'قيد المراجعة',
-                        'rejected' => 'مرفوض',
+                        'approved' => __('admin.status_approved'),
+                        'pending'  => __('admin.status_pending'),
+                        'rejected' => __('admin.status_rejected'),
                         default    => $state,
                     }),
 
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('تاريخ التسجيل')
-                    ->dateTime('d M Y, h:i A')
+                    ->label(fn () => __('admin.created_at'))
+                    ->since()
+                    ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i'))
                     ->sortable(),
             ])
             ->actions([
                 Action::make('view')
-                    ->label('عرض التفاصيل')
+                    ->label(fn () => __('admin.view_details'))
                     ->icon('heroicon-m-eye')
                     ->url(fn (UserProfile $record): string => UserProfileResource::getUrl('view', ['record' => $record])),
             ]);

@@ -3,11 +3,13 @@
 namespace App\Filament\Resources\UserProfiles\Schemas;
 
 use Filament\Forms\Components\DatePicker;
-use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class UserProfileForm
@@ -16,84 +18,115 @@ class UserProfileForm
     {
         return $schema
             ->components([
-                Section::make('البيانات العامة والشخصية')
+                Section::make(fn () => __('admin.sec_user_info'))
                     ->icon('heroicon-o-user')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
+                    ->columnSpanFull()
                     ->schema([
                         Select::make('user_id')
-                            ->label('الباحث عن عمل (المستخدم)')
+                            ->label(fn () => __('admin.job_seeker'))
                             ->relationship('user', 'name', modifyQueryUsing: fn ($query) => $query->select(['id', 'name', 'phone', 'email']))
-                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->name ?: ($record->phone ?: ($record->email ?: "مستخدم #{$record->id}")))
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->name ?: ($record->phone ?: ($record->email ?: __('admin.user_fallback', ['id' => $record->id]))))
                             ->searchable(['name', 'phone', 'email'])
                             ->preload()
                             ->required(),
                         DatePicker::make('birth_date')
-                            ->label('تاريخ الميلاد'),
+                            ->label(fn () => __('admin.birth_date')),
                         Select::make('gender_id')
-                            ->label('الجنس')
-                            ->relationship('genderRelation', 'name_ar')
+                            ->label(fn () => __('admin.gender'))
+                            ->relationship('genderRelation', fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
                             ->preload(),
                         Select::make('current_country_id')
-                            ->label('الدولة الحالية')
-                            ->relationship('currentCountry', 'name_ar')
-                            ->searchable()
+                            ->label(fn () => __('admin.current_country'))
+                            ->relationship('currentCountry', fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
+                            ->searchable(['name_ar', 'name_en'])
                             ->preload(),
                     ]),
 
-                Section::make('البيانات المهنية والمؤهلات')
+                Section::make(fn () => __('admin.sec_professional_info'))
                     ->icon('heroicon-o-briefcase')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 3])
+                    ->columnSpanFull()
                     ->schema([
                         Select::make('qualification_id')
-                            ->label('المؤهل الدراسي')
-                            ->relationship('qualificationRelation', 'name_ar')
-                            ->searchable()
+                            ->label(fn () => __('admin.qualification'))
+                            ->relationship('qualificationRelation', fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
+                            ->searchable(['name_ar', 'name_en'])
                             ->preload(),
                         TextInput::make('sub_specialization')
-                            ->label('التخصص الفرعي')
+                            ->label(fn () => __('admin.sub_specialization'))
                             ->maxLength(255),
                         Select::make('profession_id')
-                            ->label('المهنة الرئيسية')
-                            ->relationship('profession', 'title_ar')
-                            ->searchable()
+                            ->label(fn () => __('admin.main_profession'))
+                            ->relationship('profession', fn () => app()->getLocale() === 'en' ? 'title_en' : 'title_ar')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->title)
+                            ->searchable(['title_ar', 'title_en'])
+                            ->preload(),
+                        Select::make('professions')
+                            ->label(fn () => __('admin.secondary_professions'))
+                            ->relationship('professions', fn () => app()->getLocale() === 'en' ? 'title_en' : 'title_ar')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->title)
+                            ->multiple()
+                            ->searchable(['title_ar', 'title_en'])
                             ->preload(),
                         TextInput::make('experience_years')
-                            ->label('سنوات الخبرة')
+                            ->label(fn () => __('admin.experience_years'))
                             ->numeric()
-                            ->default(0)
-                            ->required(),
+                            ->minValue(0)
+                            ->maxValue(50)
+                            ->default(0),
                         Select::make('experience_level_id')
-                            ->label('مستوى الخبرة')
-                            ->relationship('experienceLevel', 'name_ar')
+                            ->label(fn () => __('admin.experience_level'))
+                            ->relationship('experienceLevel', fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
                             ->preload(),
                         TextInput::make('expected_salary')
-                            ->label('الراتب المتوقع')
-                            ->numeric(),
+                            ->label(fn () => __('admin.expected_salary'))
+                            ->numeric()
+                            ->minValue(0),
+                        Select::make('targetCountries')
+                            ->label(fn () => __('admin.target_countries'))
+                            ->relationship('targetCountries', fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
+                            ->multiple()
+                            ->searchable(['name_ar', 'name_en'])
+                            ->preload(),
                         Toggle::make('willing_to_travel')
-                            ->label('مستعد للسفر بالخارج')
+                            ->label(fn () => __('admin.willing_to_travel'))
                             ->default(false),
+                        TagsInput::make('skills')
+                            ->label(fn () => __('admin.skills')),
+                        TagsInput::make('languages')
+                            ->label(fn () => __('admin.languages')),
                     ]),
 
-                Section::make('الملف التعريفي والاعتماد')
+                Section::make(fn () => __('admin.sec_profile_status'))
                     ->icon('heroicon-o-document-text')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->schema([
                         Textarea::make('summary')
-                            ->label('ملخص الباحث عن عمل')
+                            ->label(fn () => __('admin.summary'))
                             ->rows(3)
                             ->columnSpanFull(),
                         Select::make('status')
-                            ->label('حالة الملف')
+                            ->label(fn () => __('admin.profile_status'))
                             ->options([
-                                'pending'  => 'قيد المراجعة',
-                                'approved' => 'معتمد',
-                                'rejected' => 'مرفوض',
+                                'pending'  => __('admin.status_pending'),
+                                'approved' => __('admin.status_approved'),
+                                'rejected' => __('admin.status_rejected'),
                             ])
                             ->default('pending')
+                            ->live()
                             ->required(),
                         Textarea::make('rejection_reason')
-                            ->label('سبب الرفض')
+                            ->label(fn () => __('admin.rejection_reason'))
                             ->rows(2)
+                            ->visible(fn (Get $get) => $get('status') === 'rejected')
+                            ->required(fn (Get $get) => $get('status') === 'rejected')
                             ->columnSpanFull(),
                     ]),
             ]);

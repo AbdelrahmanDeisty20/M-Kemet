@@ -2,8 +2,9 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
-use Filament\Schemas\Components\Section;
+use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class UserInfolist
@@ -12,24 +13,33 @@ class UserInfolist
     {
         return $schema
             ->components([
-                Section::make('البيانات الأساسية للمستخدم')
+                Section::make(fn () => __('admin.sec_user_account'))
                     ->icon('heroicon-o-user')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 3])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('name')
-                            ->label('الاسم الكامل')
+                            ->label(fn () => __('admin.full_name'))
+                            ->placeholder('-'),
+                        TextEntry::make('email')
+                            ->label(fn () => __('admin.email'))
+                            ->copyable()
+                            ->extraAttributes(['dir' => 'ltr'])
                             ->placeholder('-'),
                         TextEntry::make('phone')
-                            ->label('رقم الهاتف')
+                            ->label(fn () => __('admin.phone'))
+                            ->copyable()
+                            ->extraAttributes(['dir' => 'ltr'])
                             ->placeholder('-'),
                     ]),
 
-                Section::make('نوع الحساب وحالة الوصول')
+                Section::make(fn () => __('admin.sec_user_access'))
                     ->icon('heroicon-o-shield-check')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 3])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('user_type')
-                            ->label('نوع المستخدم')
+                            ->label(fn () => __('admin.user_type'))
                             ->badge()
                             ->color(fn (string $state): string => match ($state) {
                                 'admin'     => 'danger',
@@ -38,13 +48,13 @@ class UserInfolist
                                 default     => 'gray',
                             })
                             ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'admin'     => 'مدير النظام',
-                                'company'   => 'شركة / مقدم خدمة',
-                                'candidate' => 'باحث عن عمل',
+                                'admin'     => __('admin.type_admin'),
+                                'company'   => __('admin.type_company'),
+                                'candidate' => __('admin.type_candidate'),
                                 default     => $state,
                             }),
                         TextEntry::make('status')
-                            ->label('حالة الحساب')
+                            ->label(fn () => __('admin.account_status'))
                             ->badge()
                             ->color(fn (string $state): string => match ($state) {
                                 'active'    => 'success',
@@ -53,32 +63,38 @@ class UserInfolist
                                 default     => 'gray',
                             })
                             ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'active'    => 'نشط',
-                                'pending'   => 'قيد التفعيل',
-                                'suspended' => 'موقوف',
+                                'active'    => __('admin.status_active'),
+                                'pending'   => __('admin.status_pending'),
+                                'suspended' => __('admin.status_suspended'),
                                 default     => $state,
                             }),
                         TextEntry::make('roles.name')
-                            ->label('الأدوار والصلاحيات (Roles)')
+                            ->label(fn () => __('admin.roles'))
                             ->badge()
                             ->color('info')
-                            ->placeholder('لا توجد أدوار خاصة'),
-                        TextEntry::make('country.name_ar')
-                            ->label('الدولة')
+                            ->placeholder(fn () => __('admin.no_roles')),
+                        TextEntry::make('country.name')
+                            ->label(fn () => __('admin.country'))
                             ->placeholder('-'),
+                        IconEntry::make('is_notify')
+                            ->label(fn () => __('admin.is_notify'))
+                            ->boolean(),
                     ]),
 
-                Section::make('التواريخ والسجلات')
+                Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
-                            ->label('تاريخ التسجيل')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.created_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i:s')),
                         TextEntry::make('updated_at')
-                            ->label('آخر تحديث')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.updated_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->updated_at?->format('Y-m-d H:i:s')),
                     ]),
             ]);
     }

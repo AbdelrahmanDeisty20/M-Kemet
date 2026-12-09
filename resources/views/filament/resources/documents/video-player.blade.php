@@ -5,21 +5,21 @@
 @endphp
 
 @if($video)
-    <div style="background: rgba(15, 23, 42, 0.6); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); margin-top: 8px;">
+    <div class="rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-slate-900/60 p-4 mt-2 space-y-3">
         @if($videoUrl)
-            <video controls preload="metadata" style="width: 100%; max-width: 640px; max-height: 360px; border-radius: 8px; background: #000; display: block; margin-bottom: 12px;">
+            <video controls preload="metadata" class="block w-full max-w-2xl max-h-96 rounded-lg bg-black">
                 <source src="{{ $videoUrl }}" type="video/mp4">
                 <source src="{{ $videoUrl }}" type="video/webm">
-                متصفحك لا يدعم تشغيل الفيديو.
+                {{ __('admin.browser_no_video_support') }}
             </video>
-            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-                <a href="{{ $videoUrl }}" target="_blank" style="padding: 6px 14px; background: #2563eb; color: #fff; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600;">
-                    👁️ مشاهدة / فتح المشغل بالحجم الكامل
+            <div class="flex flex-wrap gap-3">
+                <a href="{{ $videoUrl }}" target="_blank" class="rounded-md bg-sky-600 px-3.5 py-1.5 text-xs font-semibold text-white no-underline hover:bg-sky-500">
+                    {{ __('admin.open_video_full') }}
                 </a>
             </div>
         @else
-            <div style="padding: 12px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; color: #f59e0b; font-size: 13px;">
-                ⚠️ تنبيه: رابط الفيديو غير متوفر حالياً.
+            <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-600 dark:text-amber-400">
+                {{ __('admin.video_url_unavailable') }}
             </div>
         @endif
     </div>

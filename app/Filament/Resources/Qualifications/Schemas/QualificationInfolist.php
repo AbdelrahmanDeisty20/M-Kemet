@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Qualifications\Schemas;
 
 use Filament\Infolists\Components\IconEntry;
-use Filament\Schemas\Components\Section;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class QualificationInfolist
@@ -13,38 +13,42 @@ class QualificationInfolist
     {
         return $schema
             ->components([
-                Section::make('تفاصيل المؤهل الدراسي')
+                Section::make(fn () => __('admin.sec_qualification_details'))
                     ->icon('heroicon-o-academic-cap')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 3])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('name_ar')
-                            ->label('اسم المؤهل (عربي)'),
+                            ->label(fn () => __('admin.qualification_name_ar')),
                         TextEntry::make('name_en')
-                            ->label('اسم المؤهل (إنجليزي)'),
+                            ->label(fn () => __('admin.qualification_name_en')),
                         TextEntry::make('code')
-                            ->label('الكود المختصر')
+                            ->label(fn () => __('admin.short_code'))
                             ->badge()
                             ->color('gray')
                             ->placeholder('-'),
                         TextEntry::make('sort_order')
-                            ->label('ترتيب العرض')
+                            ->label(fn () => __('admin.sort_order'))
                             ->numeric(),
                         IconEntry::make('is_active')
-                            ->label('حالة التفعيل')
+                            ->label(fn () => __('admin.activation_status'))
                             ->boolean(),
                     ]),
 
-                Section::make('سجل النظام')
+                Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
-                            ->label('تاريخ الإضافة')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.added_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i:s')),
                         TextEntry::make('updated_at')
-                            ->label('آخر تحديث')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.updated_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->updated_at?->format('Y-m-d H:i:s')),
                     ]),
             ]);
     }

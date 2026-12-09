@@ -16,33 +16,36 @@ class ProfessionsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->striped()
             ->columns([
                 TextColumn::make('title_ar')
-                    ->label('اسم المهنة (عربي)')
+                    ->label(fn () => __('admin.profession_title_ar'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('title_en')
-                    ->label('اسم المهنة (إنجليزي)')
-                    ->searchable(),
+                    ->label(fn () => __('admin.profession_title_en'))
+                    ->searchable()
+                    ->placeholder('-'),
                 TextColumn::make('category')
-                    ->label('التصنيف')
+                    ->label(fn () => __('admin.category'))
                     ->searchable()
                     ->badge()
                     ->color('info'),
                 IconColumn::make('is_active')
-                    ->label('نشطة')
+                    ->label(fn () => __('admin.is_active'))
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->label('تاريخ الإضافة')
-                    ->dateTime('Y-m-d')
+                    ->label(fn () => __('admin.added_at'))
+                    ->since()
+                    ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 TernaryFilter::make('is_active')
-                    ->label('الحالة')
-                    ->trueLabel('نشطة')
-                    ->falseLabel('غير نشطة'),
+                    ->label(fn () => __('admin.status'))
+                    ->trueLabel(fn () => __('admin.active_only'))
+                    ->falseLabel(fn () => __('admin.inactive_only')),
             ])
             ->recordActions([
                 ViewAction::make(),

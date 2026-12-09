@@ -15,16 +15,19 @@ class VideosTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
+            ->striped()
             ->columns([
                 TextColumn::make('user.name')
-                    ->label('المرشح / صاحب الفيديو')
+                    ->label(fn () => __('admin.job_seeker'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('user.phone')
-                    ->label('رقم الهاتف')
+                    ->label(fn () => __('admin.phone'))
+                    ->extraAttributes(['dir' => 'ltr'])
                     ->searchable(),
                 TextColumn::make('status')
-                    ->label('حالة الاعتماد')
+                    ->label(fn () => __('admin.video_status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'approved' => 'success',
@@ -33,23 +36,24 @@ class VideosTable
                         default    => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'approved' => 'معتمد',
-                        'pending'  => 'قيد المراجعة',
-                        'rejected' => 'مرفوض',
+                        'approved' => __('admin.status_approved'),
+                        'pending'  => __('admin.status_pending'),
+                        'rejected' => __('admin.status_rejected'),
                         default    => $state,
                     }),
                 TextColumn::make('created_at')
-                    ->label('تاريخ الرفع')
-                    ->dateTime('Y-m-d H:i')
+                    ->label(fn () => __('admin.created_at'))
+                    ->since()
+                    ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i'))
                     ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->label('حالة الاعتماد')
+                    ->label(fn () => __('admin.video_status'))
                     ->options([
-                        'pending'  => 'قيد المراجعة',
-                        'approved' => 'معتمد',
-                        'rejected' => 'مرفوض',
+                        'pending'  => __('admin.status_pending'),
+                        'approved' => __('admin.status_approved'),
+                        'rejected' => __('admin.status_rejected'),
                     ]),
             ])
             ->recordActions([

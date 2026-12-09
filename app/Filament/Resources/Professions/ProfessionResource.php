@@ -24,7 +24,10 @@ class ProfessionResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $recordTitleAttribute = 'title_ar';
+    public static function getRecordTitle(?object $record): string | \Illuminate\Contracts\Support\Htmlable | null
+    {
+        return $record?->title ?? parent::getRecordTitle($record);
+    }
 
     public static function getNavigationBadge(): ?string
     {
@@ -39,7 +42,7 @@ class ProfessionResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'البيانات والمرجعيات';
+        return __('admin.nav_data_references');
     }
 
     public static function getNavigationLabel(): string

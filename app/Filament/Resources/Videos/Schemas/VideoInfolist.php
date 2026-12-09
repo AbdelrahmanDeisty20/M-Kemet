@@ -17,34 +17,38 @@ class VideoInfolist
     {
         return $schema
             ->components([
-                Section::make('بيانات المرشح صاحب الفيديو')
+                Section::make(fn () => __('admin.sec_video_owner'))
                     ->icon('heroicon-o-user')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('user.name')
-                            ->label('الاسم الكامل')
+                            ->label(fn () => __('admin.full_name'))
                             ->placeholder('-'),
                         TextEntry::make('user.phone')
-                            ->label('رقم الهاتف')
+                            ->label(fn () => __('admin.phone'))
+                            ->copyable()
+                            ->extraAttributes(['dir' => 'ltr'])
                             ->placeholder('-'),
                     ]),
 
-                Section::make('مشاهدة وتشغيل الفيديو التعريفي 🎥')
+                Section::make(fn () => __('admin.sec_intro_video'))
                     ->icon('heroicon-o-video-camera')
                     ->columnSpanFull()
                     ->schema([
                         ViewEntry::make('video_player')
-                            ->label('تشغيل الفيديو')
+                            ->label(fn () => __('admin.play_video'))
                             ->view('filament.resources.documents.video-player')
                             ->columnSpanFull(),
                     ]),
 
-                Section::make('حالة واعتماد الفيديو')
+                Section::make(fn () => __('admin.sec_video_status'))
                     ->icon('heroicon-o-check-badge')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('status')
-                            ->label('حالة الفيديو')
+                            ->label(fn () => __('admin.video_status'))
                             ->badge()
                             ->color(fn (string $state): string => match ($state) {
                                 'approved' => 'success',
@@ -53,61 +57,65 @@ class VideoInfolist
                                 default    => 'gray',
                             })
                             ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'approved' => 'معتمد',
-                                'pending'  => 'قيد المراجعة',
-                                'rejected' => 'مرفوض',
+                                'approved' => __('admin.status_approved'),
+                                'pending'  => __('admin.status_pending'),
+                                'rejected' => __('admin.status_rejected'),
                                 default    => $state,
                             })
                             ->suffixAction(
                                 Action::make('changeVideoStatus')
-                                    ->label('تغيير حالة الفيديو')
+                                    ->label(fn () => __('admin.change_video_status'))
                                     ->icon('heroicon-o-pencil-square')
                                     ->color('warning')
                                     ->form([
                                         Select::make('status')
-                                            ->label('الحالة الجديدة للفيديو')
+                                            ->label(fn () => __('admin.new_video_status'))
                                             ->options([
-                                                'approved' => 'معتمد',
-                                                'pending'  => 'قيد المراجعة',
-                                                'rejected' => 'مرفوض',
+                                                'approved' => __('admin.status_approved'),
+                                                'pending'  => __('admin.status_pending'),
+                                                'rejected' => __('admin.status_rejected'),
                                             ])
                                             ->default(fn ($record) => $record->status ?? 'pending')
                                             ->required()
                                             ->reactive(),
                                         TextInput::make('rejection_reason')
-                                            ->label('سبب الرفض')
-                                            ->visible(fn ($get) => $get('status') === 'rejected'),
+                                            ->label(fn () => __('admin.rejection_reason'))
+                                            ->visible(fn ($get) => $get('status') === 'rejected')
+                                            ->required(fn ($get) => $get('status') === 'rejected'),
                                     ])
                                     ->action(function ($record, array $data) {
                                         $record->update([
                                             'status'           => $data['status'],
-                                            'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? 'تم رفض الفيديو') : null,
+                                            'rejection_reason' => $data['status'] === 'rejected' ? ($data['rejection_reason'] ?? __('admin.status_rejected')) : null,
                                         ]);
 
                                         Notification::make()
-                                            ->title('تم تحديث حالة الفيديو التعريفي بنجاح')
+                                            ->title(__('admin.video_updated_msg'))
                                             ->success()
                                             ->send();
                                     })
                             ),
                         TextEntry::make('rejection_reason')
-                            ->label('سبب الرفض (إن وجد)')
-                            ->placeholder('لا يوجد')
+                            ->label(fn () => __('admin.rejection_reason'))
+                            ->placeholder(fn () => __('admin.no_rejection_reason'))
                             ->visible(fn ($record) => $record?->status === 'rejected')
                             ->columnSpanFull(),
                     ]),
 
-                Section::make('تاريخ الرفع والتسجيل')
+                Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
-                            ->label('تاريخ الرفع')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.created_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i:s')),
                         TextEntry::make('updated_at')
-                            ->label('آخر تحديث')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.updated_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->updated_at?->format('Y-m-d H:i:s')),
                     ]),
             ]);
     }

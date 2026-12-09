@@ -32,7 +32,7 @@ class BookmarkResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'طلبات التواصل والتوظيف';
+        return __('admin.nav_contact_requests');
     }
 
     public static function getNavigationLabel(): string

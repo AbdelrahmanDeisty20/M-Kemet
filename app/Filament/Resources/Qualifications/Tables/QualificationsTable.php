@@ -16,37 +16,41 @@ class QualificationsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('sort_order')
+            ->striped()
             ->columns([
                 TextColumn::make('name_ar')
-                    ->label('المؤهل (عربي)')
+                    ->label(fn () => __('admin.qualification_name_ar'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('name_en')
-                    ->label('المؤهل (إنجليزي)')
+                    ->label(fn () => __('admin.qualification_name_en'))
                     ->searchable(),
                 TextColumn::make('code')
-                    ->label('الكود')
+                    ->label(fn () => __('admin.code'))
                     ->searchable()
                     ->badge()
-                    ->color('gray'),
+                    ->color('gray')
+                    ->placeholder('-'),
                 TextColumn::make('sort_order')
-                    ->label('الترتيب')
+                    ->label(fn () => __('admin.sort_order'))
                     ->numeric()
                     ->sortable(),
                 IconColumn::make('is_active')
-                    ->label('نشط')
+                    ->label(fn () => __('admin.is_active'))
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->label('تاريخ الإضافة')
-                    ->dateTime('Y-m-d')
+                    ->label(fn () => __('admin.added_at'))
+                    ->since()
+                    ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 TernaryFilter::make('is_active')
-                    ->label('الحالة')
-                    ->trueLabel('نشط')
-                    ->falseLabel('غير نشط'),
+                    ->label(fn () => __('admin.status'))
+                    ->trueLabel(fn () => __('admin.active_only'))
+                    ->falseLabel(fn () => __('admin.inactive_only')),
             ])
             ->recordActions([
                 ViewAction::make(),

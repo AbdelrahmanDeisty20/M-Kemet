@@ -13,47 +13,53 @@ class AppNotificationInfolist
     {
         return $schema
             ->components([
-                Section::make('تفاصيل الإشعار المرسل')
+                Section::make(fn () => __('admin.sec_notification_info'))
                     ->icon('heroicon-o-bell')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 3])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('user.name')
-                            ->label(__('admin.target_user'))
+                            ->label(fn () => __('admin.target_user'))
                             ->badge()
-                            ->placeholder('جميع المستخدمين (عام)'),
+                            ->placeholder(fn () => __('admin.all_users_broadcast')),
                         TextEntry::make('type')
-                            ->label(__('admin.notification_type'))
+                            ->label(fn () => __('admin.notification_type'))
                             ->badge()
                             ->color('info'),
                         IconEntry::make('is_read')
-                            ->label(__('admin.is_read'))
+                            ->label(fn () => __('admin.is_read'))
                             ->boolean(),
                     ]),
-                Section::make('محتوى الرسالة (عربي / إنجليزي)')
+                Section::make(fn () => __('admin.sec_notification_body'))
                     ->icon('heroicon-o-chat-bubble-bottom-center-text')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('title_ar')
-                            ->label(__('admin.title_ar')),
+                            ->label(fn () => __('admin.title_ar')),
                         TextEntry::make('title_en')
-                            ->label(__('admin.title_en')),
+                            ->label(fn () => __('admin.title_en')),
                         TextEntry::make('message_ar')
-                            ->label(__('admin.message_ar'))
+                            ->label(fn () => __('admin.message_ar'))
                             ->columnSpanFull(),
                         TextEntry::make('message_en')
-                            ->label(__('admin.message_en'))
+                            ->label(fn () => __('admin.message_en'))
                             ->columnSpanFull(),
                     ]),
-                Section::make('التواريخ')
+                Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
+                    ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
-                            ->label(__('admin.created_at'))
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.created_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i:s')),
                         TextEntry::make('updated_at')
-                            ->label(__('admin.updated_at'))
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.updated_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->updated_at?->format('Y-m-d H:i:s')),
                     ]),
             ]);
     }

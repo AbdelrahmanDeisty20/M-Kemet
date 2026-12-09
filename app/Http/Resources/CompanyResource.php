@@ -25,6 +25,8 @@ class CompanyResource extends JsonResource
             'age'           => $this->age,
             'country_id'    => $this->country_id,
             'country'       => new CountryResource($this->whenLoaded('country')),
+            'city'          => $this->city,
+            'address'       => $this->address,
             'created_at'    => $this->created_at?->toIso8601String(),
         ];
     }

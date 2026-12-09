@@ -15,27 +15,30 @@ class ApplicationsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
+            ->striped()
             ->columns([
                 TextColumn::make('code')
-                    ->label('كود الطلب')
+                    ->label(fn () => __('admin.request_code'))
                     ->searchable()
                     ->sortable()
                     ->badge()
-                    ->color('warning'),
+                    ->color('warning')
+                    ->extraAttributes(['dir' => 'ltr']),
                 TextColumn::make('company.company_name')
-                    ->label('الشركة / مقدم الخدمة')
+                    ->label(fn () => __('admin.company'))
                     ->searchable()
                     ->sortable()
                     ->badge()
                     ->color('primary'),
                 TextColumn::make('candidateProfile.user.name')
-                    ->label('الباحث عن عمل')
+                    ->label(fn () => __('admin.job_seeker'))
                     ->searchable()
                     ->sortable()
                     ->badge()
                     ->color('info'),
                 TextColumn::make('status')
-                    ->label('حالة طلب التواصل')
+                    ->label(fn () => __('admin.request_status'))
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'accepted'  => 'success',
@@ -45,32 +48,33 @@ class ApplicationsTable
                         default     => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'accepted'  => 'مقبول / تم التوافق',
-                        'pending'   => 'قيد الانتظار',
-                        'rejected'  => 'مرفوض',
-                        'completed' => 'مكتمل',
+                        'accepted'  => __('admin.status_accepted'),
+                        'pending'   => __('admin.status_waiting'),
+                        'rejected'  => __('admin.status_rejected'),
+                        'completed' => __('admin.status_completed'),
                         default     => $state,
                     }),
                 TextColumn::make('notes')
-                    ->label('الملاحظات')
+                    ->label(fn () => __('admin.notes'))
                     ->limit(40)
                     ->toggleable(),
                 TextColumn::make('created_at')
-                    ->label('تاريخ الطلب')
-                    ->dateTime('Y-m-d H:i')
+                    ->label(fn () => __('admin.request_date'))
+                    ->since()
+                    ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i'))
                     ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->label('الحالة')
+                    ->label(fn () => __('admin.status'))
                     ->options([
-                        'pending'   => 'قيد الانتظار',
-                        'accepted'  => 'مقبول',
-                        'rejected'  => 'مرفوض',
-                        'completed' => 'مكتمل',
+                        'pending'   => __('admin.status_waiting'),
+                        'accepted'  => __('admin.status_accepted'),
+                        'rejected'  => __('admin.status_rejected'),
+                        'completed' => __('admin.status_completed'),
                     ]),
                 SelectFilter::make('company_id')
-                    ->label('الشركة')
+                    ->label(fn () => __('admin.company'))
                     ->relationship('company', 'company_name'),
             ])
             ->recordActions([

@@ -5,12 +5,15 @@ namespace App\Filament\Widgets;
 use App\Models\User;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class UsersRegistrationChartWidget extends ChartWidget
 {
-    protected ?string $heading = 'معدل تسجيل المستخدمين الجدد (آخر 6 أشهر)';
     protected static ?int $sort = 2;
+
+    public function getHeading(): ?string
+    {
+        return __('admin.widget_registrations_heading');
+    }
 
     protected function getData(): array
     {
@@ -40,20 +43,20 @@ class UsersRegistrationChartWidget extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'الباحثين عن عمل',
-                    'data'  => $candidateCounts->toArray(),
-                    'borderColor' => '#0284c7', // Sky Blue
+                    'label'           => __('admin.candidates'),
+                    'data'            => $candidateCounts->toArray(),
+                    'borderColor'     => '#0284c7',
                     'backgroundColor' => 'rgba(2, 132, 199, 0.15)',
-                    'fill' => true,
-                    'tension' => 0.4,
+                    'fill'            => true,
+                    'tension'         => 0.4,
                 ],
                 [
-                    'label' => 'الشركات ومقدمي الخدمة',
-                    'data'  => $companyCounts->toArray(),
-                    'borderColor' => '#f59e0b', // Amber
+                    'label'           => __('admin.companies'),
+                    'data'            => $companyCounts->toArray(),
+                    'borderColor'     => '#f59e0b',
                     'backgroundColor' => 'rgba(245, 158, 11, 0.15)',
-                    'fill' => true,
-                    'tension' => 0.4,
+                    'fill'            => true,
+                    'tension'         => 0.4,
                 ],
             ],
             'labels' => $months->toArray(),

@@ -24,7 +24,16 @@ class AppNotificationResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $recordTitleAttribute = 'title_ar';
+    public static function getRecordTitle(?object $record): string | \Illuminate\Contracts\Support\Htmlable | null
+    {
+        if (! $record) {
+            return parent::getRecordTitle($record);
+        }
+
+        return app()->getLocale() === 'en'
+            ? ($record->title_en ?: $record->title_ar)
+            : ($record->title_ar ?: $record->title_en);
+    }
 
     public static function getNavigationBadge(): ?string
     {
@@ -40,7 +49,7 @@ class AppNotificationResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'طلبات التواصل والتوظيف';
+        return __('admin.nav_contact_requests');
     }
 
     public static function getNavigationLabel(): string

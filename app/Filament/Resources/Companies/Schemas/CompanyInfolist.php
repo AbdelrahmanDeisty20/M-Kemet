@@ -2,9 +2,13 @@
 
 namespace App\Filament\Resources\Companies\Schemas;
 
-use Filament\Schemas\Components\Section;
+use App\Filament\Resources\Users\UserResource;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 
 class CompanyInfolist
 {
@@ -12,52 +16,78 @@ class CompanyInfolist
     {
         return $schema
             ->components([
-                Section::make('بيانات الشركة الأساسية')
-                    ->icon('heroicon-o-building-office')
-                    ->columns(3)
+                Grid::make(['default' => 1, 'lg' => 3])
+                    ->columnSpanFull()
                     ->schema([
-                        TextEntry::make('company_name')
-                            ->label('اسم الشركة')
-                            ->placeholder('-'),
-                        TextEntry::make('industry')
-                            ->label('قطاع النشاط')
-                            ->badge()
-                            ->color('warning')
-                            ->placeholder('-'),
-                        TextEntry::make('profession.title_ar')
-                            ->label('المهنة')
-                            ->badge()
-                            ->color('info')
-                            ->placeholder('-'),
-                        TextEntry::make('salary')
-                            ->label('الراتب')
-                            ->numeric()
-                            ->placeholder('-'),
-                        TextEntry::make('age')
-                            ->label('السن')
-                            ->placeholder('-'),
-                        TextEntry::make('country.name_ar')
-                            ->label('الدولة')
-                            ->placeholder('-'),
-                        TextEntry::make('user.name')
-                            ->label('المستخدم المسؤول')
-                            ->placeholder('-'),
-                        TextEntry::make('user.phone')
-                            ->label('رقم الهاتف')
-                            ->placeholder('-'),
-                    ]),
+                        Group::make([
+                            Section::make(fn () => __('admin.sec_company_info'))
+                                ->icon('heroicon-o-building-office')
+                                ->columns(['default' => 1, 'sm' => 3])
+                                ->schema([
+                                    TextEntry::make('company_name')
+                                        ->label(fn () => __('admin.company_name'))
+                                        ->weight(FontWeight::Bold)
+                                        ->placeholder('-'),
+                                    TextEntry::make('industry')
+                                        ->label(fn () => __('admin.industry'))
+                                        ->badge()
+                                        ->color('warning')
+                                        ->placeholder('-'),
+                                    TextEntry::make('profession.title')
+                                        ->label(fn () => __('admin.profession'))
+                                        ->badge()
+                                        ->color('info')
+                                        ->placeholder('-'),
+                                    TextEntry::make('salary')
+                                        ->label(fn () => __('admin.salary'))
+                                        ->numeric()
+                                        ->placeholder('-'),
+                                    TextEntry::make('age')
+                                        ->label(fn () => __('admin.age'))
+                                        ->placeholder('-'),
+                                    TextEntry::make('country.name')
+                                        ->label(fn () => __('admin.country'))
+                                        ->placeholder('-'),
+                                    TextEntry::make('city')
+                                        ->label(fn () => __('admin.city'))
+                                        ->placeholder('-'),
+                                    TextEntry::make('address')
+                                        ->label(fn () => __('admin.address'))
+                                        ->placeholder('-')
+                                        ->columnSpan(['default' => 1, 'sm' => 2]),
+                                ]),
+                        ])->columnSpan(['default' => 1, 'lg' => 2]),
 
-                Section::make('التواريخ والسجلات')
-                    ->icon('heroicon-o-clock')
-                    ->columns(2)
-                    ->collapsible()
-                    ->schema([
-                        TextEntry::make('created_at')
-                            ->label('تاريخ التسجيل')
-                            ->dateTime('Y-m-d H:i:s'),
-                        TextEntry::make('updated_at')
-                            ->label('آخر تحديث')
-                            ->dateTime('Y-m-d H:i:s'),
+                        Group::make([
+                            Section::make(fn () => __('admin.sec_company_account_summary'))
+                                ->icon('heroicon-o-user')
+                                ->columns(1)
+                                ->schema([
+                                    TextEntry::make('user.name')
+                                        ->label(fn () => __('admin.responsible_user'))
+                                        ->placeholder(fn () => __('admin.company_no_user_placeholder'))
+                                        ->color(fn ($record) => $record->user_id ? 'primary' : null)
+                                        ->url(fn ($record) => $record->user_id ? UserResource::getUrl('view', ['record' => $record->user_id]) : null),
+                                    TextEntry::make('user.phone')
+                                        ->label(fn () => __('admin.phone'))
+                                        ->copyable()
+                                        ->extraAttributes(['dir' => 'ltr'])
+                                        ->placeholder('-'),
+                                    TextEntry::make('applications_count')
+                                        ->label(fn () => __('admin.applications_count'))
+                                        ->state(fn ($record) => $record->applications()->count())
+                                        ->badge()
+                                        ->color('success'),
+                                    TextEntry::make('created_at')
+                                        ->label(fn () => __('admin.created_at'))
+                                        ->since()
+                                        ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i:s')),
+                                    TextEntry::make('updated_at')
+                                        ->label(fn () => __('admin.updated_at'))
+                                        ->since()
+                                        ->tooltip(fn ($record) => $record->updated_at?->format('Y-m-d H:i:s')),
+                                ]),
+                        ])->columnSpan(['default' => 1, 'lg' => 1]),
                     ]),
             ]);
     }

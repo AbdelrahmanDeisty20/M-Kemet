@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Countries\Schemas;
 
 use Filament\Infolists\Components\IconEntry;
-use Filament\Schemas\Components\Section;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class CountryInfolist
@@ -13,34 +13,38 @@ class CountryInfolist
     {
         return $schema
             ->components([
-                Section::make('بيانات الدولة')
+                Section::make(fn () => __('admin.sec_country_details'))
                     ->icon('heroicon-o-globe-alt')
-                    ->columns(3)
+                    ->columns(['default' => 1, 'sm' => 3])
+                    ->columnSpanFull()
                     ->schema([
                         TextEntry::make('name_ar')
-                            ->label('اسم الدولة (عربي)'),
+                            ->label(fn () => __('admin.country_name_ar')),
                         TextEntry::make('name_en')
-                            ->label('اسم الدولة (إنجليزي)'),
+                            ->label(fn () => __('admin.country_name_en')),
                         TextEntry::make('code')
-                            ->label('كود الدولة (ISO)')
+                            ->label(fn () => __('admin.country_code'))
                             ->badge()
                             ->color('gray'),
                         IconEntry::make('is_active')
-                            ->label('حالة التفعيل')
+                            ->label(fn () => __('admin.activation_status'))
                             ->boolean(),
                     ]),
 
-                Section::make('سجل النظام')
+                Section::make(fn () => __('admin.sec_system_info'))
                     ->icon('heroicon-o-clock')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->collapsible()
                     ->schema([
                         TextEntry::make('created_at')
-                            ->label('تاريخ الإضافة')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.added_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i:s')),
                         TextEntry::make('updated_at')
-                            ->label('آخر تحديث')
-                            ->dateTime('Y-m-d H:i:s'),
+                            ->label(fn () => __('admin.updated_at'))
+                            ->since()
+                            ->tooltip(fn ($record) => $record->updated_at?->format('Y-m-d H:i:s')),
                     ]),
             ]);
     }

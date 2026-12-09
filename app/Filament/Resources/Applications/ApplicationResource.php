@@ -7,6 +7,7 @@ use App\Filament\Resources\Applications\Pages\EditApplication;
 use App\Filament\Resources\Applications\Pages\ListApplications;
 use App\Filament\Resources\Applications\Pages\ViewApplication;
 use App\Filament\Resources\Applications\Schemas\ApplicationForm;
+use App\Filament\Resources\Applications\Schemas\ApplicationInfolist;
 use App\Filament\Resources\Applications\Tables\ApplicationsTable;
 use App\Models\Application;
 use BackedEnum;
@@ -23,6 +24,8 @@ class ApplicationResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    protected static ?string $recordTitleAttribute = 'code';
+
     public static function getNavigationBadge(): ?string
     {
         $count = Application::where('status', 'pending')->count();
@@ -37,7 +40,7 @@ class ApplicationResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'طلبات التواصل والتوظيف';
+        return __('admin.nav_contact_requests');
     }
 
     public static function getNavigationLabel(): string
@@ -58,6 +61,11 @@ class ApplicationResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return ApplicationForm::configure($schema);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return ApplicationInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table

@@ -18,15 +18,15 @@ class EditDocument extends EditRecord
         return [
             ViewAction::make(),
             DeleteAction::make()
-                ->label('حذف الوثائق')
-                ->modalHeading('حذف وثائق المستندات')
-                ->modalDescription('هل أنت متأكد من حذف جميع المستندات والوثائق المرفوعة لهذا الحساب؟ لن يتم حذف حساب المستخدم.')
+                ->label(fn () => __('admin.delete_documents'))
+                ->modalHeading(fn () => __('admin.delete_docs_heading'))
+                ->modalDescription(fn () => __('admin.delete_docs_desc'))
                 ->action(function (User $record) {
                     DocumentResource::deleteUserDocuments($record);
 
                     Notification::make()
-                        ->title('تم حذف الوثائق بنجاح')
-                        ->body('تم حذف كافة مستندات ووثائق المستخدم دون حذف الحساب.')
+                        ->title(__('admin.delete_docs_success'))
+                        ->body(__('admin.delete_docs_success_body'))
                         ->success()
                         ->send();
 

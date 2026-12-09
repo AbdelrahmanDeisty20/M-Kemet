@@ -6,60 +6,88 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class CompaniesTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
+            ->striped()
             ->columns([
                 TextColumn::make('company_name')
-                    ->label('الشركة')
+                    ->label(fn () => __('admin.company'))
+                    ->weight(FontWeight::Bold)
                     ->state(fn ($record) => $record->company_name ?? $record->user?->name ?? '-')
-                    ->searchable(query: function ($query, string $search) {
+                    ->description(fn ($record) => collect([$record->industry, $record->city])->filter()->implode(' · ') ?: null)
+                    ->searchable(query: function (Builder $query, string $search) {
                         $query->where('company_name', 'like', "%{$search}%")
-                            ->orWhereHas('user', fn ($q) => $q->where('name', 'like', "%{$search}%"));
+                            ->orWhere('industry', 'like', "%{$search}%")
+                            ->orWhere('city', 'like', "%{$search}%")
+                            ->orWhereHas('user', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"));
                     })
                     ->sortable(),
-                TextColumn::make('profession.title_ar')
-                    ->label('المهنة')
+                TextColumn::make('profession.title')
+                    ->label(fn () => __('admin.profession'))
                     ->badge()
                     ->color('info')
                     ->placeholder('-')
-                    ->searchable(),
+                    ->searchable(query: function (Builder $query, string $search) {
+                        $query->whereHas('profession', fn (Builder $q) => $q
+                            ->where('title_ar', 'like', "%{$search}%")
+                            ->orWhere('title_en', 'like', "%{$search}%"));
+                    }),
                 TextColumn::make('salary')
-                    ->label('الراتب')
+                    ->label(fn () => __('admin.salary'))
                     ->numeric()
                     ->sortable()
                     ->placeholder('-'),
                 TextColumn::make('age')
-                    ->label('السن')
+                    ->label(fn () => __('admin.age'))
                     ->searchable()
                     ->placeholder('-'),
-                TextColumn::make('country.name_ar')
-                    ->label('الدولة')
+                TextColumn::make('country.name')
+                    ->label(fn () => __('admin.country'))
                     ->placeholder('-')
-                    ->searchable(),
+                    ->searchable(query: function (Builder $query, string $search) {
+                        $query->whereHas('country', fn (Builder $q) => $q
+                            ->where('name_ar', 'like', "%{$search}%")
+                            ->orWhere('name_en', 'like', "%{$search}%"));
+                    }),
                 TextColumn::make('user.phone')
-                    ->label('رقم الهاتف')
+                    ->label(fn () => __('admin.phone'))
+                    ->extraAttributes(['dir' => 'ltr'])
                     ->placeholder('-')
                     ->searchable(),
+                TextColumn::make('applications_count')
+                    ->label(fn () => __('admin.applications_count'))
+                    ->counts('applications')
+                    ->badge()
+                    ->color('success')
+                    ->sortable(),
                 TextColumn::make('created_at')
-                    ->label('تاريخ التسجيل')
-                    ->dateTime('Y-m-d')
+                    ->label(fn () => __('admin.created_at'))
+                    ->since()
+                    ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('profession_id')
-                    ->label('المهنة')
-                    ->relationship('profession', 'title_ar'),
+                    ->label(fn () => __('admin.profession'))
+                    ->relationship('profession', fn () => app()->getLocale() === 'en' ? 'title_en' : 'title_ar')
+                    ->getOptionLabelFromRecordUsing(fn ($record) => $record->title)
+                    ->preload(),
                 SelectFilter::make('country_id')
-                    ->label('الدولة')
-                    ->relationship('country', 'name_ar'),
+                    ->label(fn () => __('admin.country'))
+                    ->relationship('country', fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
+                    ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
+                    ->preload(),
             ])
             ->recordActions([
                 ViewAction::make(),
@@ -69,6 +97,9 @@ class CompaniesTable
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->emptyStateHeading(fn () => __('admin.no_companies_heading'))
+            ->emptyStateDescription(fn () => __('admin.no_companies_desc'))
+            ->emptyStateIcon('heroicon-o-building-office');
     }
 }

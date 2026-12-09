@@ -43,7 +43,7 @@ class DocumentResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'إدارة المحتوى والمستندات';
+        return __('admin.nav_content_documents');
     }
 
     public static function getNavigationLabel(): string

@@ -4,7 +4,7 @@ namespace App\Filament\Resources\Applications\Schemas;
 
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class ApplicationForm
@@ -13,29 +13,41 @@ class ApplicationForm
     {
         return $schema
             ->components([
-                Select::make('company_id')
-                    ->label('الشركة')
-                    ->relationship('company', 'company_name')
-                    ->required()
-                    ->disabledOn('edit'),
-                Select::make('candidate_profile_id')
-                    ->label('الباحث عن عمل')
-                    ->relationship('candidateProfile', 'id')
-                    ->getOptionLabelFromRecordUsing(fn ($record) => $record->user?->name ?? "بروفايل رقم #{$record->id}")
-                    ->required()
-                    ->disabledOn('edit'),
-                Select::make('status')
-                    ->label('حالة الطلب')
-                    ->options([
-                        'pending'   => 'قيد الانتظار',
-                        'accepted'  => 'مقبول / تم التوافق',
-                        'rejected'  => 'مرفوض',
-                        'completed' => 'مكتمل',
-                    ])
-                    ->required(),
-                Textarea::make('notes')
-                    ->label('الملاحظات')
-                    ->columnSpanFull(),
+                Section::make(fn () => __('admin.sec_application_details'))
+                    ->icon('heroicon-o-briefcase')
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
+                    ->schema([
+                        Select::make('company_id')
+                            ->label(fn () => __('admin.company'))
+                            ->relationship('company', 'company_name')
+                            ->searchable()
+                            ->preload()
+                            ->required()
+                            ->disabledOn('edit'),
+                        Select::make('candidate_profile_id')
+                            ->label(fn () => __('admin.job_seeker'))
+                            ->relationship('candidateProfile', 'id')
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->user?->name ?? __('admin.profile_fallback', ['id' => $record->id]))
+                            ->searchable()
+                            ->preload()
+                            ->required()
+                            ->disabledOn('edit'),
+                        Select::make('status')
+                            ->label(fn () => __('admin.request_status'))
+                            ->options([
+                                'pending'   => __('admin.status_waiting'),
+                                'accepted'  => __('admin.status_accepted'),
+                                'rejected'  => __('admin.status_rejected'),
+                                'completed' => __('admin.status_completed'),
+                            ])
+                            ->default('pending')
+                            ->required(),
+                        Textarea::make('notes')
+                            ->label(fn () => __('admin.notes'))
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 }

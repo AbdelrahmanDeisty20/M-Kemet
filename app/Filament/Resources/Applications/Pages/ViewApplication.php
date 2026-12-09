@@ -18,22 +18,22 @@ class ViewApplication extends ViewRecord
     {
         return [
             Action::make('change_status')
-                ->label('تعديل حالة الطلب')
+                ->label(fn () => __('admin.change_status'))
                 ->icon('heroicon-o-pencil-square')
                 ->color('primary')
                 ->form([
                     Select::make('status')
-                        ->label('حالة الطلب الجديدة')
+                        ->label(fn () => __('admin.new_request_status'))
                         ->options([
-                            'pending'   => 'قيد الانتظار',
-                            'accepted'  => 'مقبول / تم التوافق',
-                            'rejected'  => 'مرفوض',
-                            'completed' => 'مكتمل',
+                            'pending'   => __('admin.status_waiting'),
+                            'accepted'  => __('admin.status_accepted'),
+                            'rejected'  => __('admin.status_rejected'),
+                            'completed' => __('admin.status_completed'),
                         ])
                         ->default(fn ($record) => $record->status)
                         ->required(),
                     Textarea::make('notes')
-                        ->label('الملاحظات')
+                        ->label(fn () => __('admin.notes'))
                         ->default(fn ($record) => $record->notes),
                 ])
                 ->action(function (array $data) {
@@ -44,13 +44,13 @@ class ViewApplication extends ViewRecord
                     ]);
 
                     Notification::make()
-                        ->title('تم تحديث حالة طلب التواصل بنجاح وإرسال الإشعار للطرفين')
+                        ->title(__('admin.application_updated_msg'))
                         ->success()
                         ->send();
                 }),
 
             EditAction::make()
-                ->label('تعديل التفاصيل'),
+                ->label(fn () => __('admin.edit_details')),
         ];
     }
 }

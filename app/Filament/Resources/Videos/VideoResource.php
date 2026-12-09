@@ -28,7 +28,7 @@ class VideoResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'إدارة المحتوى والمستندات';
+        return __('admin.nav_content_documents');
     }
 
     public static function getNavigationBadge(): ?string
@@ -44,17 +44,17 @@ class VideoResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return app()->getLocale() === 'ar' ? 'الفيديوهات التعريفية' : 'Intro Videos';
+        return __('admin.videos');
     }
 
     public static function getModelLabel(): string
     {
-        return app()->getLocale() === 'ar' ? 'فيديو تعريفي' : 'Intro Video';
+        return __('admin.video');
     }
 
     public static function getPluralModelLabel(): string
     {
-        return app()->getLocale() === 'ar' ? 'الفيديوهات التعريفية' : 'Intro Videos';
+        return __('admin.videos');
     }
 
     public static function form(Schema $schema): Schema

@@ -2,10 +2,11 @@
 
 namespace App\Filament\Resources\Videos\Schemas;
 
-use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class VideoForm
@@ -14,38 +15,44 @@ class VideoForm
     {
         return $schema
             ->components([
-                Section::make('بيانات صاحب الفيديو')
+                Section::make(fn () => __('admin.sec_video_owner'))
                     ->icon('heroicon-o-user')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->schema([
                         Select::make('user_id')
-                            ->label('المرشح / المستخدم')
+                            ->label(fn () => __('admin.job_seeker'))
                             ->relationship('user', 'name', modifyQueryUsing: fn ($query) => $query->select(['id', 'name', 'phone']))
-                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->name ?: ($record->phone ?: "مستخدم #{$record->id}"))
+                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->name ?: ($record->phone ?: __('admin.user_fallback', ['id' => $record->id])))
                             ->searchable(['name', 'phone'])
                             ->preload()
                             ->required(),
                         TextInput::make('video_path')
-                            ->label('مسار الفيديو')
+                            ->label(fn () => __('admin.video_path'))
+                            ->extraAttributes(['dir' => 'ltr'])
                             ->required(),
                     ]),
 
-                Section::make('حالة تفعيل واعتماد الفيديو')
+                Section::make(fn () => __('admin.sec_video_status'))
                     ->icon('heroicon-o-check-badge')
-                    ->columns(2)
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->columnSpanFull()
                     ->schema([
                         Select::make('status')
-                            ->label('حالة الفيديو')
+                            ->label(fn () => __('admin.video_status'))
                             ->options([
-                                'pending'  => 'قيد المراجعة',
-                                'approved' => 'معتمد',
-                                'rejected' => 'مرفوض',
+                                'pending'  => __('admin.status_pending'),
+                                'approved' => __('admin.status_approved'),
+                                'rejected' => __('admin.status_rejected'),
                             ])
                             ->default('pending')
+                            ->live()
                             ->required(),
                         Textarea::make('rejection_reason')
-                            ->label('سبب الرفض (في حالة الرفض)')
+                            ->label(fn () => __('admin.rejection_reason'))
                             ->rows(2)
+                            ->visible(fn (Get $get) => $get('status') === 'rejected')
+                            ->required(fn (Get $get) => $get('status') === 'rejected')
                             ->columnSpanFull(),
                     ]),
             ]);

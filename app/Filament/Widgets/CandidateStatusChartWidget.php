@@ -7,31 +7,35 @@ use Filament\Widgets\ChartWidget;
 
 class CandidateStatusChartWidget extends ChartWidget
 {
-    protected ?string $heading = 'توزيع حالات ملفات الباحثين عن عمل';
     protected static ?int $sort = 3;
+
+    public function getHeading(): ?string
+    {
+        return __('admin.widget_candidates_status_heading');
+    }
 
     protected function getData(): array
     {
         $approved = UserProfile::where('status', 'approved')->count();
-        $pending  = UserProfile::where('status', 'pending')->count();
+        $pending = UserProfile::where('status', 'pending')->count();
         $rejected = UserProfile::where('status', 'rejected')->count();
 
         return [
             'datasets' => [
                 [
-                    'label' => 'الحالة',
+                    'label' => __('admin.widget_status_label'),
                     'data'  => [$approved, $pending, $rejected],
                     'backgroundColor' => [
-                        '#10b981', // Emerald/Approved
-                        '#f59e0b', // Amber/Pending
-                        '#ef4444', // Red/Rejected
+                        '#10b981',
+                        '#f59e0b',
+                        '#ef4444',
                     ],
                 ],
             ],
             'labels' => [
-                'معتمد (' . $approved . ')',
-                'قيد المراجعة (' . $pending . ')',
-                'مرفوض (' . $rejected . ')',
+                __('admin.status_approved') . " ({$approved})",
+                __('admin.status_pending') . " ({$pending})",
+                __('admin.status_rejected') . " ({$rejected})",
             ],
         ];
     }

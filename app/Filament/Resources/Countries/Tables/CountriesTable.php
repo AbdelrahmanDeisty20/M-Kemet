@@ -16,33 +16,35 @@ class CountriesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->striped()
             ->columns([
                 TextColumn::make('name_ar')
-                    ->label('اسم الدولة (عربي)')
+                    ->label(fn () => __('admin.country_name_ar'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('name_en')
-                    ->label('اسم الدولة (إنجليزي)')
+                    ->label(fn () => __('admin.country_name_en'))
                     ->searchable(),
                 TextColumn::make('code')
-                    ->label('الكود')
+                    ->label(fn () => __('admin.code'))
                     ->searchable()
                     ->badge()
                     ->color('gray'),
                 IconColumn::make('is_active')
-                    ->label('نشطة')
+                    ->label(fn () => __('admin.is_active'))
                     ->boolean(),
                 TextColumn::make('created_at')
-                    ->label('تاريخ الإضافة')
-                    ->dateTime('Y-m-d')
+                    ->label(fn () => __('admin.added_at'))
+                    ->since()
+                    ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 TernaryFilter::make('is_active')
-                    ->label('الحالة')
-                    ->trueLabel('نشطة')
-                    ->falseLabel('غير نشطة'),
+                    ->label(fn () => __('admin.status'))
+                    ->trueLabel(fn () => __('admin.active_only'))
+                    ->falseLabel(fn () => __('admin.inactive_only')),
             ])
             ->recordActions([
                 ViewAction::make(),

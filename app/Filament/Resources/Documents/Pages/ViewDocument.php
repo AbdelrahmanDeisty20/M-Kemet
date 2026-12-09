@@ -9,12 +9,11 @@ use App\Models\Video;
 use App\Services\NotificationService;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
-use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Section;
 
 class ViewDocument extends ViewRecord
 {
@@ -23,7 +22,8 @@ class ViewDocument extends ViewRecord
     public function getTitle(): string|\Illuminate\Contracts\Support\Htmlable
     {
         $user = $this->getRecord();
-        return $user->name ?? $user->phone ?? $user->email ?? 'مستندات المرشح';
+
+        return $user->name ?? $user->phone ?? $user->email ?? __('admin.documents');
     }
 
     public function getHeader(): ?\Illuminate\Contracts\View\View
@@ -40,16 +40,15 @@ class ViewDocument extends ViewRecord
     {
         return [
             Action::make('approve_all')
-                ->label('قبول واعتماد الكل')
+                ->label(fn () => __('admin.approve_all'))
                 ->icon('heroicon-o-check-badge')
                 ->color('success')
                 ->requiresConfirmation()
-                ->modalHeading('تأكيد قبول كافة المستندات والملف الشخصي')
-                ->modalDescription('هل أنت متأكد من قبول واعتـماد جميع المستندات والفيديو والملف الشخصي لهذا المرشح؟')
+                ->modalHeading(fn () => __('admin.approve_all_heading'))
+                ->modalDescription(fn () => __('admin.approve_all_desc'))
                 ->action(function () {
                     $user = $this->getRecord();
 
-                    // 1. Update documents without triggering individual single observers
                     Document::withoutEvents(function () use ($user) {
                         foreach ($user->documents as $doc) {
                             $doc->update([
@@ -59,7 +58,6 @@ class ViewDocument extends ViewRecord
                         }
                     });
 
-                    // 2. Update video if present
                     if ($user->video) {
                         Video::withoutEvents(function () use ($user) {
                             $user->video->update([
@@ -69,7 +67,6 @@ class ViewDocument extends ViewRecord
                         });
                     }
 
-                    // 3. Update candidate profile status
                     if ($user->candidateProfile) {
                         UserProfile::withoutEvents(function () use ($user) {
                             $user->candidateProfile->update([
@@ -79,80 +76,71 @@ class ViewDocument extends ViewRecord
                         });
                     }
 
-                    // 4. Send ONE single unified notification for bulk approval
                     /** @var NotificationService $notificationService */
                     $notificationService = app(NotificationService::class);
                     $notificationService->sendAppNotification(
                         $user->id,
                         'تم اعتماد كافة المستندات والملف الشخصي',
                         'All Documents & Profile Approved',
-                        'تهانينا! تم مراجعة واعتـماد كافة مستنداتك وملفك الشخصي بنجاح، وحسابك الآن مفعل بالكامل.',
+                        'تهانينا! تم مراجعة واعتماد كافة مستنداتك وملفك الشخصي بنجاح، وحسابك الآن مفعل بالكامل.',
                         'Congratulations! All your documents and profile have been successfully reviewed and approved.',
                         'documents_bulk_approval',
                         ['user_id' => $user->id, 'status' => 'approved']
                     );
 
                     Notification::make()
-                        ->title('تم قبول واعتماد كافة المستندات وتفعيل الباحث عن العمل بنجاح')
+                        ->title(__('admin.approve_all_success'))
                         ->success()
                         ->send();
 
-                    // Redirect to view route to force immediate UI refresh on first click
                     return redirect(DocumentResource::getUrl('view', ['record' => $user->id]));
                 }),
 
             Action::make('reject_all')
-                ->label('رفض الكل')
+                ->label(fn () => __('admin.reject_all'))
                 ->icon('heroicon-o-x-circle')
                 ->color('danger')
-                ->modalHeading('تحديد أسباب الرفض للمستندات والملف الشخصي')
-                ->modalDescription('يظهر أدناه فقط المستندات والملفات التي ليس لها سبب رفض مسجل بعد لتحديد أسباب الرفض لها.')
+                ->modalHeading(fn () => __('admin.reject_all_heading'))
+                ->modalDescription(fn () => __('admin.reject_all_desc'))
                 ->form(function (): array {
                     $user = $this->getRecord();
                     $fields = [];
 
                     $docTypes = [
-                        'cv'             => 'السيرة الذاتية (CV)',
-                        'national_id'    => 'الهوية الوطنية',
-                        'passport'       => 'جواز السفر',
-                        'personal_photo' => 'صورة شخصية',
+                        'cv'             => __('admin.doc_cv'),
+                        'national_id'    => __('admin.doc_national_id'),
+                        'passport'       => __('admin.doc_passport'),
+                        'personal_photo' => __('admin.doc_personal_photo'),
                     ];
 
-                    // 1. سبب رفض ملف الباحث عن العمل (فقط إذا لم يكن له سبب مسجل من قبل)
                     if ($user->candidateProfile && empty($user->candidateProfile->rejection_reason)) {
                         $fields[] = Textarea::make('candidate_profile_reason')
-                            ->label('سبب رفض ملف الباحث عن العمل')
-                            ->placeholder('أدخل سبب رفض الملف الشخصي...')
+                            ->label(__('admin.profile_rejection_section'))
                             ->rows(2)
                             ->required();
                     }
 
-                    // 2. سبب رفض الفيديو التعريفي (فقط إذا لم يكن له سبب مسجل من قبل)
                     if ($user->video && empty($user->video->rejection_reason)) {
                         $fields[] = Textarea::make('video_reason')
-                            ->label('سبب رفض الفيديو التعريفي 🎥')
-                            ->placeholder('أدخل سبب رفض الفيديو التعريفي...')
+                            ->label(__('admin.sec_intro_video') . ' - ' . __('admin.rejection_reason'))
                             ->rows(2)
                             ->required();
                     }
 
-                    // 3. أسباب رفض المستندات المرفوعة (فقط للمستندات التي ليس لها سبب مسجل بعد)
                     foreach ($user->documents as $doc) {
                         if (empty($doc->rejection_reason)) {
                             $typeLabel = $docTypes[$doc->document_type] ?? $doc->document_type;
                             $fields[] = Textarea::make("doc_reason_{$doc->id}")
-                                ->label("سبب رفض مستند: {$typeLabel}")
-                                ->placeholder("أدخل سبب رفض {$typeLabel}...")
+                                ->label(__('admin.rejection_reason') . ": {$typeLabel}")
                                 ->rows(2)
                                 ->required();
                         }
                     }
 
-                    // إذا كانت كافة المستندات وملف المرشح تمتلك أسباب رفض مسجلة بالفعل
                     if (empty($fields)) {
                         $fields[] = Textarea::make('already_have_reasons_notice')
-                            ->label('ملاحظة')
-                            ->default('جميع المستندات وملف الباحث عن العمل تمتلك أسباب رفض مسجلة بالفعل. سيتم تأكيد رفض الجميع وإرسال الإشعار الموحد.')
+                            ->label(__('admin.note'))
+                            ->default(__('admin.already_have_reasons_notice'))
                             ->disabled()
                             ->rows(2);
                     }
@@ -171,12 +159,11 @@ class ViewDocument extends ViewRecord
                     $rejectionsAr = [];
                     $rejectionsEn = [];
 
-                    // 1. تحديث المستندات: الاحتفاظ بالسبب القديم للمستندات المرفوضة سابقاً وتطبيق السبب الجديد للمستندات المرفوضة حالياً
                     Document::withoutEvents(function () use ($user, $data, $docTypes, &$rejectionsAr, &$rejectionsEn) {
                         foreach ($user->documents as $doc) {
                             $reasonKey = "doc_reason_{$doc->id}";
-                            $reason = !empty($data[$reasonKey]) 
-                                ? trim($data[$reasonKey]) 
+                            $reason = !empty($data[$reasonKey])
+                                ? trim($data[$reasonKey])
                                 : (!empty($doc->rejection_reason) ? $doc->rejection_reason : 'تم رفض المستند');
 
                             $typeLabel = $docTypes[$doc->document_type] ?? $doc->document_type;
@@ -190,11 +177,10 @@ class ViewDocument extends ViewRecord
                         }
                     });
 
-                    // 2. تحديث حالة الفيديو التعريفي
                     if ($user->video) {
                         Video::withoutEvents(function () use ($user, $data, &$rejectionsAr, &$rejectionsEn) {
-                            $videoReason = !empty($data['video_reason']) 
-                                ? trim($data['video_reason']) 
+                            $videoReason = !empty($data['video_reason'])
+                                ? trim($data['video_reason'])
                                 : (!empty($user->video->rejection_reason) ? $user->video->rejection_reason : 'تم رفض الفيديو');
 
                             $user->video->update([
@@ -206,11 +192,10 @@ class ViewDocument extends ViewRecord
                         });
                     }
 
-                    // 3. تحديث حالة ملف الباحث عن العمل
                     if ($user->candidateProfile) {
                         UserProfile::withoutEvents(function () use ($user, $data, &$rejectionsAr, &$rejectionsEn) {
-                            $profileReason = !empty($data['candidate_profile_reason']) 
-                                ? trim($data['candidate_profile_reason']) 
+                            $profileReason = !empty($data['candidate_profile_reason'])
+                                ? trim($data['candidate_profile_reason'])
                                 : (!empty($user->candidateProfile->rejection_reason) ? $user->candidateProfile->rejection_reason : 'تم رفض الملف الشخصي');
 
                             $user->candidateProfile->update([
@@ -222,7 +207,6 @@ class ViewDocument extends ViewRecord
                         });
                     }
 
-                    // 4. إرسال إشعار موحد واحد شامل لكافة أسباب الرفض (القديمة والجديدة)
                     /** @var NotificationService $notificationService */
                     $notificationService = app(NotificationService::class);
 
@@ -240,45 +224,42 @@ class ViewDocument extends ViewRecord
                     );
 
                     Notification::make()
-                        ->title('تم تطبيق أسباب الرفض وإرسال الإشعار الموحد للمرشح بنجاح')
+                        ->title(__('admin.reject_all_success'))
                         ->danger()
                         ->send();
 
-                    // Redirect to view route to force immediate UI refresh on first click
                     return redirect(DocumentResource::getUrl('view', ['record' => $user->id]));
                 }),
 
             Action::make('reject_partial')
-                ->label('رفض مستندات محددة')
+                ->label(fn () => __('admin.reject_partial'))
                 ->icon('heroicon-o-exclamation-triangle')
                 ->color('warning')
-                ->modalHeading('رفض مستندات محددة')
-                ->modalDescription('اختر المستندات والملفات التي تريد رفضها فقط — باقي المستندات ستظل على حالها. سيتم رفض حالة الباحث ليتمكن من إعادة الرفع.')
+                ->modalHeading(fn () => __('admin.reject_partial_heading'))
+                ->modalDescription(fn () => __('admin.reject_partial_desc'))
                 ->form(function (): array {
                     $user = $this->getRecord();
                     $fields = [];
 
                     $docTypes = [
-                        'cv'             => 'السيرة الذاتية (CV)',
-                        'national_id'    => 'الهوية الوطنية',
-                        'passport'       => 'جواز السفر',
-                        'personal_photo' => 'صورة شخصية',
+                        'cv'             => __('admin.doc_cv'),
+                        'national_id'    => __('admin.doc_national_id'),
+                        'passport'       => __('admin.doc_passport'),
+                        'personal_photo' => __('admin.doc_personal_photo'),
                     ];
 
-                    // حقول رفض كل مستند على حدة — فقط المستندات المقبولة أو التي لا تزال قيد المراجعة
                     foreach ($user->documents as $doc) {
                         $typeLabel = $docTypes[$doc->document_type] ?? $doc->document_type;
-                        $statusBadge = $doc->is_approved ? '✅ مقبول' : '⏳ قيد المراجعة';
+                        $statusBadge = $doc->is_approved ? __('admin.status_approved') : __('admin.status_pending');
 
                         $fields[] = Section::make("{$typeLabel} — {$statusBadge}")
                             ->schema([
                                 Toggle::make("reject_doc_{$doc->id}")
-                                    ->label("رفض هذا المستند")
+                                    ->label(__('admin.reject_this_document'))
                                     ->default(false)
                                     ->live(),
                                 Textarea::make("doc_reason_{$doc->id}")
-                                    ->label("سبب الرفض")
-                                    ->placeholder("أدخل سبب رفض {$typeLabel}...")
+                                    ->label(__('admin.rejection_reason'))
                                     ->rows(2)
                                     ->required(fn ($get) => $get("reject_doc_{$doc->id}"))
                                     ->visible(fn ($get) => $get("reject_doc_{$doc->id}")),
@@ -286,18 +267,16 @@ class ViewDocument extends ViewRecord
                             ->compact();
                     }
 
-                    // الفيديو التعريفي
                     if ($user->video) {
-                        $videoStatus = $user->video->status === 'approved' ? '✅ مقبول' : '⏳ قيد المراجعة';
-                        $fields[] = Section::make("الفيديو التعريفي 🎥 — {$videoStatus}")
+                        $videoStatus = $user->video->status === 'approved' ? __('admin.status_approved') : __('admin.status_pending');
+                        $fields[] = Section::make(__('admin.sec_intro_video') . " — {$videoStatus}")
                             ->schema([
                                 Toggle::make('reject_video')
-                                    ->label('رفض الفيديو التعريفي')
+                                    ->label(__('admin.reject_video_toggle'))
                                     ->default(false)
                                     ->live(),
                                 Textarea::make('video_reason')
-                                    ->label('سبب رفض الفيديو')
-                                    ->placeholder('أدخل سبب رفض الفيديو التعريفي...')
+                                    ->label(__('admin.rejection_reason'))
                                     ->rows(2)
                                     ->required(fn ($get) => $get('reject_video'))
                                     ->visible(fn ($get) => $get('reject_video')),
@@ -305,13 +284,11 @@ class ViewDocument extends ViewRecord
                             ->compact();
                     }
 
-                    // سبب رفض الملف الشخصي (إجباري دائماً لأن حالة الباحث ستتغير)
-                    $fields[] = Section::make('سبب رفض الملف الشخصي (إجباري)')
-                        ->description('سيتم تحديث حالة الباحث إلى "مرفوض" ليتمكن من إعادة رفع المستندات المرفوضة.')
+                    $fields[] = Section::make(__('admin.profile_rejection_section'))
+                        ->description(__('admin.profile_rejection_desc'))
                         ->schema([
                             Textarea::make('candidate_profile_reason')
-                                ->label('سبب رفض الملف الشخصي')
-                                ->placeholder('مثال: بعض مستنداتك تحتاج إعادة رفع...')
+                                ->label(__('admin.rejection_reason'))
                                 ->rows(2)
                                 ->required(),
                         ])
@@ -330,10 +307,8 @@ class ViewDocument extends ViewRecord
 
                     $rejectionsAr = [];
                     $rejectionsEn = [];
-                    $anyRejection = false;
 
-                    // 1. رفض المستندات المحددة فقط — الباقي لا يتغير
-                    Document::withoutEvents(function () use ($user, $data, $docTypes, &$rejectionsAr, &$rejectionsEn, &$anyRejection) {
+                    Document::withoutEvents(function () use ($user, $data, $docTypes, &$rejectionsAr, &$rejectionsEn) {
                         foreach ($user->documents as $doc) {
                             if (!empty($data["reject_doc_{$doc->id}"])) {
                                 $reason = trim($data["doc_reason_{$doc->id}"] ?? 'تم رفض المستند');
@@ -346,14 +321,12 @@ class ViewDocument extends ViewRecord
 
                                 $rejectionsAr[] = "📌 مستند ({$typeLabel}):\n-السبب: {$reason}";
                                 $rejectionsEn[] = "📌 Document ({$typeLabel}):\n-Reason: {$reason}";
-                                $anyRejection = true;
                             }
                         }
                     });
 
-                    // 2. رفض الفيديو إن تم تحديده
                     if ($user->video && !empty($data['reject_video'])) {
-                        Video::withoutEvents(function () use ($user, $data, &$rejectionsAr, &$rejectionsEn, &$anyRejection) {
+                        Video::withoutEvents(function () use ($user, $data, &$rejectionsAr, &$rejectionsEn) {
                             $videoReason = trim($data['video_reason'] ?? 'تم رفض الفيديو');
                             $user->video->update([
                                 'status'           => 'rejected',
@@ -361,11 +334,9 @@ class ViewDocument extends ViewRecord
                             ]);
                             $rejectionsAr[] = "📌 الفيديو التعريفي:\n-السبب: {$videoReason}";
                             $rejectionsEn[] = "📌 Intro Video:\n-Reason: {$videoReason}";
-                            $anyRejection = true;
                         });
                     }
 
-                    // 3. رفض الملف الشخصي دائماً (عشان الباحث يعرف يعيد الرفع)
                     if ($user->candidateProfile) {
                         $profileReason = trim($data['candidate_profile_reason'] ?? 'بعض مستنداتك تحتاج مراجعة');
                         UserProfile::withoutEvents(function () use ($user, $profileReason) {
@@ -378,7 +349,6 @@ class ViewDocument extends ViewRecord
                         $rejectionsEn[] = "📌 Candidate Profile:\n-Reason: {$profileReason}";
                     }
 
-                    // 4. إرسال إشعار موحد بالمستندات المرفوضة فقط
                     /** @var NotificationService $notificationService */
                     $notificationService = app(NotificationService::class);
 
@@ -396,7 +366,7 @@ class ViewDocument extends ViewRecord
                     );
 
                     Notification::make()
-                        ->title('تم رفض المستندات المحددة وإرسال الإشعار للمرشح بنجاح')
+                        ->title(__('admin.reject_partial_success'))
                         ->warning()
                         ->send();
 
@@ -404,19 +374,19 @@ class ViewDocument extends ViewRecord
                 }),
 
             Action::make('delete_documents')
-                ->label('حذف كافة الوثائق')
+                ->label(fn () => __('admin.delete_all_documents'))
                 ->icon('heroicon-o-trash')
                 ->color('danger')
                 ->requiresConfirmation()
-                ->modalHeading('حذف كافة وثائق المستندات')
-                ->modalDescription('هل أنت متأكد من حذف جميع المستندات والوثائق المرفوعة لهذا الحساب؟ لن يتم حذف حساب المستخدم.')
+                ->modalHeading(fn () => __('admin.delete_docs_heading'))
+                ->modalDescription(fn () => __('admin.delete_docs_desc'))
                 ->action(function () {
                     $user = $this->getRecord();
                     DocumentResource::deleteUserDocuments($user);
 
                     Notification::make()
-                        ->title('تم حذف الوثائق بنجاح')
-                        ->body('تم حذف جميع مستندات ووثائق المستخدم دون حذف الحساب.')
+                        ->title(__('admin.delete_docs_success'))
+                        ->body(__('admin.delete_docs_success_body'))
                         ->success()
                         ->send();
 
@@ -424,7 +394,7 @@ class ViewDocument extends ViewRecord
                 }),
 
             EditAction::make()
-                ->label('تعديل التفاصيل'),
+                ->label(fn () => __('admin.edit_details')),
         ];
     }
 }
