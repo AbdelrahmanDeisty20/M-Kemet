@@ -7,6 +7,7 @@ use App\Filament\Resources\AppNotifications\AppNotificationResource;
 use App\Filament\Resources\Companies\Pages\ViewCompany;
 use Filament\Enums\ThemeMode;
 use App\Filament\Resources\UserProfiles\Pages\ViewUserProfile;
+use App\Filament\Resources\UserProfiles\UserProfileResource;
 use App\Filament\Widgets\CandidateStatusChartWidget;
 use Filament\Facades\Filament;
 use App\Filament\Widgets\LatestCandidatesWidget;
@@ -299,7 +300,7 @@ class AdminBilingualAndAllResourcesTest extends TestCase
             'name' => 'أحمد علي', 'email' => 'ahmed_nav@test.com', 'phone' => '+201099999999',
             'user_type' => 'candidate', 'status' => 'active', 'password' => bcrypt('password'),
         ]);
-        UserProfile::create(['user_id' => $user->id, 'profession_id' => $profession->id, 'status' => 'pending']);
+        $profile = UserProfile::create(['user_id' => $user->id, 'profession_id' => $profession->id, 'status' => 'pending']);
         Company::create(['company_name' => 'شركة أفق', 'profession_id' => $profession->id, 'country_id' => $country->id]);
 
         $unreadNotification = AppNotification::create([
@@ -314,13 +315,19 @@ class AdminBilingualAndAllResourcesTest extends TestCase
 
         $this->assertSame('1', AppNotificationResource::getNavigationBadge());
         $this->assertSame('danger', AppNotificationResource::getNavigationBadgeColor());
+        $this->assertSame('1', UserProfileResource::getNavigationBadge());
+        $this->assertSame('warning', UserProfileResource::getNavigationBadgeColor());
 
         $navItems = collect($panel->getNavigation())
             ->flatMap(fn ($group) => collect($group->getItems()));
         $navLabels = $navItems->map(fn ($item) => $item->getLabel())->values()->all();
         $badgedLabels = $navItems->filter(fn ($item) => filled($item->getBadge()))->map(fn ($item) => $item->getLabel())->values()->all();
 
-        $this->assertSame(['إدارة التنبيهات والإشعارات'], $badgedLabels);
+        $this->assertSame(['الباحثون عن عمل', 'إدارة التنبيهات والإشعارات'], $badgedLabels);
+
+        // Approving the candidate clears the pending count badge on Job Seekers
+        $profile->update(['status' => 'approved']);
+        $this->assertNull(UserProfileResource::getNavigationBadge());
 
         // Opening the unread notification marks it as read and removes the red badge
         $this->get("/admin/app-notifications/{$unreadNotification->id}")->assertOk();
