@@ -96,7 +96,7 @@ class AdminBilingualAndAllResourcesTest extends TestCase
             ->assertOk()
             ->assertSee('مهندس برمجيات')
             ->assertSee('السعودية')
-            ->assertSee('طلبات التواصل المرسلة');
+            ->assertDontSee('طلبات التواصل المرسلة');
 
         // Clear scoped Filament NavigationManager between requests (matches real HTTP request lifecycle)
         $this->app->forgetScopedInstances();
@@ -135,7 +135,7 @@ class AdminBilingualAndAllResourcesTest extends TestCase
             ->assertOk()
             ->assertSee('Software Engineer')
             ->assertSee('Saudi Arabia')
-            ->assertSee('Sent Contact Requests')
+            ->assertDontSee('Sent Contact Requests')
             ->assertDontSee('مهندس برمجيات');
 
         $this->app->forgetScopedInstances();
@@ -416,13 +416,13 @@ class AdminBilingualAndAllResourcesTest extends TestCase
             'notes'                => 'Waiting review',
         ]);
 
-        // Candidate view renders video section, document section, compact cards, and contact requests
+        // Candidate view renders video section, document section, compact cards (without ApplicationsRelationManager)
         $this->get("/admin/user-profiles/{$profile->id}")
             ->assertOk()
             ->assertSee('الفيديو التعريفي للمرشح')
             ->assertSee('قائمة المستندات المرفوعة التفصيلية')
-            ->assertSee('Gulf Builders')
-            ->assertSee($application->code);
+            ->assertDontSee('Gulf Builders')
+            ->assertDontSee($application->code);
 
         // Pending state: Approve & Reject decision buttons are visible; status badges are hidden
         Livewire::test(ViewUserProfile::class, ['record' => $profile->id])

@@ -92,9 +92,7 @@ class UserProfileResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            RelationManagers\ApplicationsRelationManager::class,
-        ];
+        return [];
     }
 
     public static function getPages(): array
