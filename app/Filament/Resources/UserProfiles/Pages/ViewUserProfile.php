@@ -180,8 +180,22 @@ class ViewUserProfile extends ViewRecord
                                     'is_approved'      => false,
                                     'rejection_reason' => $reason,
                                 ]);
-                                $reasonsAr[] = "• {$doc->document_type_name}: {$reason}";
-                                $reasonsEn[] = "• {$doc->document_type_name}: {$reason}";
+                                $labelAr = match ($doc->document_type) {
+                                    'cv'             => __('admin.doc_cv', [], 'ar'),
+                                    'national_id'    => __('admin.doc_national_id', [], 'ar'),
+                                    'passport'       => __('admin.doc_passport', [], 'ar'),
+                                    'personal_photo' => __('admin.doc_personal_photo', [], 'ar'),
+                                    default          => $doc->document_type,
+                                };
+                                $labelEn = match ($doc->document_type) {
+                                    'cv'             => __('admin.doc_cv', [], 'en'),
+                                    'national_id'    => __('admin.doc_national_id', [], 'en'),
+                                    'passport'       => __('admin.doc_passport', [], 'en'),
+                                    'personal_photo' => __('admin.doc_personal_photo', [], 'en'),
+                                    default          => $doc->document_type,
+                                };
+                                $reasonsAr[] = "• {$labelAr}: {$reason}";
+                                $reasonsEn[] = "• {$labelEn}: {$reason}";
                             }
                         }
                     });

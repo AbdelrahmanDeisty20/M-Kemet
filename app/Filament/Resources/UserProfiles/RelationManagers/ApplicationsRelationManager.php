@@ -35,6 +35,7 @@ class ApplicationsRelationManager extends RelationManager
         return $table
             ->heading(fn () => __('admin.applications'))
             ->description(fn () => __('admin.sec_candidate_requests_desc'))
+            ->emptyStateHeading(fn () => __('admin.no_applications_heading'))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('code')

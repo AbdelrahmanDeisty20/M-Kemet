@@ -58,8 +58,8 @@ class UsersRegistrationChartWidget extends ChartWidget
                 [
                     'label'           => __('admin.companies'),
                     'data'            => $companyCounts->toArray(),
-                    'borderColor'     => '#60a5fa',
-                    'backgroundColor' => 'rgba(96, 165, 250, 0.12)',
+                    'borderColor'     => '#6366f1',
+                    'backgroundColor' => 'rgba(99, 102, 241, 0.12)',
                     'fill'            => true,
                     'tension'         => 0.4,
                 ],

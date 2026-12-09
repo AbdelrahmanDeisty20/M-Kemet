@@ -341,4 +341,13 @@ return [
     'accept_request_action'       => 'قبول الطلب',
     'reject_request_action'       => 'رفض الطلب',
     'request_accepted_badge'      => 'تم القبول',
+    'no_applications_heading'     => 'لا توجد طلبات تواصل حتى الآن',
+
+    // Notification Types
+    'notif_type_general'                => 'تنبيه عام',
+    'notif_type_contact_request'        => 'طلب تواصل جديد',
+    'notif_type_contact_request_update' => 'تحديث طلب تواصل',
+    'notif_type_profile_approved'       => 'اعتماد الملف',
+    'notif_type_documents_rejected'     => 'رفض / مراجعة مستندات',
+    'notif_type_documents_bulk_approval'=> 'اعتماد جماعي للمستندات',
 ];

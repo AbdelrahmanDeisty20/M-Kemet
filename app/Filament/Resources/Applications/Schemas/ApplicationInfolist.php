@@ -94,6 +94,7 @@ class ApplicationInfolist
                     ->visible(fn ($record) => $record->statusHistory()->exists())
                     ->schema([
                         RepeatableEntry::make('statusHistory')
+                            ->label(fn () => __('admin.sec_application_history'))
                             ->hiddenLabel()
                             ->grid(['default' => 1, 'md' => 2])
                             ->columns(2)

@@ -341,4 +341,13 @@ return [
     'accept_request_action'       => 'Accept Request',
     'reject_request_action'       => 'Reject Request',
     'request_accepted_badge'      => 'Accepted',
+    'no_applications_heading'     => 'No contact requests yet',
+
+    // Notification Types
+    'notif_type_general'                => 'General',
+    'notif_type_contact_request'        => 'New Contact Request',
+    'notif_type_contact_request_update' => 'Contact Request Update',
+    'notif_type_profile_approved'       => 'Profile Approved',
+    'notif_type_documents_rejected'     => 'Documents Rejected',
+    'notif_type_documents_bulk_approval'=> 'Bulk Documents Approved',
 ];

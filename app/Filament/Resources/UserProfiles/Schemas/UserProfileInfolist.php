@@ -289,6 +289,7 @@ class UserProfileInfolist
                                     ->visible(fn (?UserProfile $record): bool => $record?->documents?->isEmpty() ?? true),
 
                                 RepeatableEntry::make('documents')
+                                    ->label(fn () => __('admin.uploaded_documents'))
                                     ->hiddenLabel()
                                     ->visible(fn (?UserProfile $record): bool => $record?->documents?->isNotEmpty() ?? false)
                                     ->grid(['default' => 1, 'md' => 2])

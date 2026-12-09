@@ -93,10 +93,10 @@ class Document extends Model
     public function getDocumentTypeNameAttribute(): string
     {
         return match ($this->document_type) {
-            'cv'             => 'السيرة الذاتية (CV)',
-            'national_id'    => 'الهوية الوطنية',
-            'passport'       => 'جواز السفر',
-            'personal_photo' => 'صورة شخصية',
+            'cv'             => __('admin.doc_cv'),
+            'national_id'    => __('admin.doc_national_id'),
+            'passport'       => __('admin.doc_passport'),
+            'personal_photo' => __('admin.doc_personal_photo'),
             default          => $this->document_type,
         };
     }

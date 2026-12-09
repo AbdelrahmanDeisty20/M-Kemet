@@ -25,6 +25,15 @@ class AppNotificationInfolist
                         TextEntry::make('type')
                             ->label(fn () => __('admin.notification_type'))
                             ->badge()
+                            ->formatStateUsing(fn (?string $state): string => match ($state) {
+                                'general'                 => __('admin.notif_type_general'),
+                                'contact_request'         => __('admin.notif_type_contact_request'),
+                                'contact_request_update'  => __('admin.notif_type_contact_request_update'),
+                                'profile_approved'        => __('admin.notif_type_profile_approved'),
+                                'documents_rejected'      => __('admin.notif_type_documents_rejected'),
+                                'documents_bulk_approval' => __('admin.notif_type_documents_bulk_approval'),
+                                default                   => $state ?? '-',
+                            })
                             ->color('info'),
                         IconEntry::make('is_read')
                             ->label(fn () => __('admin.is_read'))

@@ -19,6 +19,7 @@ class LatestCandidatesWidget extends BaseWidget
         return $table
             ->heading(fn () => __('admin.widget_latest_candidates'))
             ->description(fn () => __('admin.widget_latest_candidates_desc'))
+            ->paginated(false)
             ->query(
                 UserProfile::query()->with(['user', 'profession'])->latest('created_at')->limit(5)
             )
