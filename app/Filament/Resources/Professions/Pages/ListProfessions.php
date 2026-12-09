@@ -10,6 +10,11 @@ class ListProfessions extends ListRecords
 {
     protected static string $resource = ProfessionResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return __('admin.sub_professions_list');
+    }
+
     protected function getHeaderActions(): array
     {
         return [

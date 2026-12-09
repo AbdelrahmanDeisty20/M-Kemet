@@ -14,6 +14,7 @@ class ProfessionInfolist
         return $schema
             ->components([
                 Section::make(fn () => __('admin.sec_profession_details'))
+                    ->description(fn () => __('admin.sec_profession_details_desc'))
                     ->icon('heroicon-o-briefcase')
                     ->columns(['default' => 1, 'sm' => 2])
                     ->schema([
@@ -32,6 +33,7 @@ class ProfessionInfolist
                     ]),
 
                 Section::make(fn () => __('admin.sec_system_info'))
+                    ->description(fn () => __('admin.sec_system_info_desc'))
                     ->icon('heroicon-o-clock')
                     ->columns(['default' => 1, 'sm' => 2])
                     ->schema([

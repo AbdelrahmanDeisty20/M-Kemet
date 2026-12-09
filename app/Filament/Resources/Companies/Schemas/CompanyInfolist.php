@@ -17,6 +17,7 @@ class CompanyInfolist
                     ->columnSpanFull()
                     ->schema([
                         Section::make(fn () => __('admin.sec_company_info'))
+                            ->description(fn () => __('admin.sec_company_info_desc'))
                             ->icon('heroicon-o-building-office')
                             ->columns(['default' => 1, 'sm' => 2])
                             ->schema([
@@ -31,6 +32,7 @@ class CompanyInfolist
                             ]),
 
                         Section::make(fn () => __('admin.sec_company_job_offer'))
+                            ->description(fn () => __('admin.sec_company_job_offer_desc'))
                             ->icon('heroicon-o-briefcase')
                             ->columns(['default' => 1, 'sm' => 3])
                             ->schema([
@@ -53,6 +55,7 @@ class CompanyInfolist
                             ]),
 
                         Section::make(fn () => __('admin.sec_company_location'))
+                            ->description(fn () => __('admin.sec_company_location_desc'))
                             ->icon('heroicon-o-map-pin')
                             ->columns(['default' => 1, 'sm' => 2])
                             ->schema([
@@ -71,6 +74,7 @@ class CompanyInfolist
                             ]),
 
                         Section::make(fn () => __('admin.sec_company_account_summary'))
+                            ->description(fn () => __('admin.sec_company_account_summary_desc'))
                             ->icon('heroicon-o-chart-bar')
                             ->columns(['default' => 1, 'sm' => 2])
                             ->schema([

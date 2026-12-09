@@ -10,6 +10,11 @@ class ListCountries extends ListRecords
 {
     protected static string $resource = CountryResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return __('admin.sub_countries_list');
+    }
+
     protected function getHeaderActions(): array
     {
         return [

@@ -33,17 +33,6 @@ class VideoResource extends Resource
         return __('admin.nav_content_documents');
     }
 
-    public static function getNavigationBadge(): ?string
-    {
-        $count = Video::where('status', 'pending')->count();
-        return $count > 0 ? (string) $count : null;
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'danger';
-    }
-
     public static function getNavigationLabel(): string
     {
         return __('admin.videos');

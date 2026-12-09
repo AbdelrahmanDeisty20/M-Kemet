@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Filament\Resources\AppNotifications\AppNotificationResource;
 use App\Filament\Resources\Companies\Pages\ViewCompany;
+use Filament\Enums\ThemeMode;
 use App\Filament\Resources\UserProfiles\Pages\ViewUserProfile;
 use App\Filament\Widgets\CandidateStatusChartWidget;
 use Filament\Facades\Filament;
@@ -286,10 +288,43 @@ class AdminBilingualAndAllResourcesTest extends TestCase
         app()->setLocale('ar');
 
         $panel = Filament::getPanel('admin');
-        $navLabels = collect($panel->getNavigation())
-            ->flatMap(fn ($group) => collect($group->getItems())->map(fn ($item) => $item->getLabel()))
-            ->values()
-            ->all();
+        $this->assertSame(ThemeMode::Light, $panel->getDefaultThemeMode());
+
+        // Create sample records across sections and ensure ONLY unread notifications carry a red badge
+        $country = Country::create(['name_ar' => 'مصر', 'name_en' => 'Egypt', 'code' => 'EG']);
+        $profession = Profession::create(['title_ar' => 'مطور', 'title_en' => 'Developer', 'category' => 'IT']);
+        $qualification = Qualification::create(['name_ar' => 'بكالوريوس', 'name_en' => 'Bachelor', 'code' => 'bsc']);
+        $user = User::create([
+            'name' => 'أحمد علي', 'email' => 'ahmed_nav@test.com', 'phone' => '+201099999999',
+            'user_type' => 'candidate', 'status' => 'active', 'password' => bcrypt('password'),
+        ]);
+        UserProfile::create(['user_id' => $user->id, 'profession_id' => $profession->id, 'status' => 'pending']);
+        Company::create(['company_name' => 'شركة أفق', 'profession_id' => $profession->id, 'country_id' => $country->id]);
+
+        $unreadNotification = AppNotification::create([
+            'user_id'    => $user->id,
+            'title_ar'   => 'تنبيه غير مقروء',
+            'title_en'   => 'Unread Alert',
+            'message_ar' => 'تفاصيل التنبيه',
+            'message_en' => 'Alert body',
+            'type'       => 'general',
+            'is_read'    => false,
+        ]);
+
+        $this->assertSame('1', AppNotificationResource::getNavigationBadge());
+        $this->assertSame('danger', AppNotificationResource::getNavigationBadgeColor());
+
+        $navItems = collect($panel->getNavigation())
+            ->flatMap(fn ($group) => collect($group->getItems()));
+        $navLabels = $navItems->map(fn ($item) => $item->getLabel())->values()->all();
+        $badgedLabels = $navItems->filter(fn ($item) => filled($item->getBadge()))->map(fn ($item) => $item->getLabel())->values()->all();
+
+        $this->assertSame(['إدارة التنبيهات والإشعارات'], $badgedLabels);
+
+        // Opening the unread notification marks it as read and removes the red badge
+        $this->get("/admin/app-notifications/{$unreadNotification->id}")->assertOk();
+        $this->assertTrue((bool) $unreadNotification->fresh()->is_read);
+        $this->assertNull(AppNotificationResource::getNavigationBadge());
 
         $this->assertContains('الباحثون عن عمل', $navLabels);
         $this->assertContains('الشركات', $navLabels);
@@ -302,6 +337,7 @@ class AdminBilingualAndAllResourcesTest extends TestCase
 
         $this->get('/admin')
             ->assertOk()
+            ->assertSee('mkemet-theme.css')
             ->assertSee('التنبيهات والإشعارات')
             ->assertDontSee('حسابات المستخدمين')
             ->assertDontSee('الفيديوهات التعريفية')

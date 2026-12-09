@@ -36,17 +36,6 @@ class ProfessionResource extends Resource
         return $record?->title ?? parent::getRecordTitle($record);
     }
 
-    public static function getNavigationBadge(): ?string
-    {
-        $count = Profession::count();
-        return $count > 0 ? (string) $count : null;
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'info';
-    }
-
     public static function getNavigationGroup(): ?string
     {
         return __('admin.nav_data_references');

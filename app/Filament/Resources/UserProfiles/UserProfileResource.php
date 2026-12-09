@@ -31,17 +31,6 @@ class UserProfileResource extends Resource
         return __('admin.nav_user_management');
     }
 
-    public static function getNavigationBadge(): ?string
-    {
-        $count = UserProfile::where('status', 'pending')->count();
-        return $count > 0 ? (string) $count : null;
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'warning';
-    }
-
     public static function getNavigationLabel(): string
     {
         return __('admin.candidates');

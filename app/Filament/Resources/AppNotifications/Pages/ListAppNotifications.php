@@ -10,6 +10,11 @@ class ListAppNotifications extends ListRecords
 {
     protected static string $resource = AppNotificationResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return __('admin.sub_notifications_list');
+    }
+
     protected function getHeaderActions(): array
     {
         return [

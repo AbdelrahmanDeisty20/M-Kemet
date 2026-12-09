@@ -34,7 +34,7 @@ class StatsOverviewWidget extends BaseWidget
                     ? __('admin.widget_pending_candidates', ['count' => $pendingCandidates])
                     : __('admin.widget_all_candidates_ok'))
                 ->descriptionIcon('heroicon-m-user-group')
-                ->color($pendingCandidates > 0 ? 'warning' : 'success')
+                ->color($pendingCandidates > 0 ? 'primary' : 'success')
                 ->chart([5, 8, 12, 18, 25, $totalCandidates]),
 
             Stat::make(__('admin.widget_total_companies'), number_format($totalCompanies))
@@ -42,21 +42,21 @@ class StatsOverviewWidget extends BaseWidget
                     ? __('admin.widget_pending_companies', ['count' => $pendingCompanies])
                     : __('admin.widget_companies_active'))
                 ->descriptionIcon('heroicon-m-building-office-2')
-                ->color($pendingCompanies > 0 ? 'amber' : 'info')
+                ->color('primary')
                 ->chart([2, 4, 6, 10, 15, $totalCompanies]),
 
             Stat::make(__('admin.widget_docs_and_videos'), number_format($totalDocuments + $totalVideos))
                 ->description($pendingVideos > 0
                     ? __('admin.widget_pending_videos', ['count' => $pendingVideos])
                     : __('admin.widget_docs_videos_summary', ['videos' => $totalVideos, 'docs' => $totalDocuments]))
-                ->descriptionIcon('heroicon-m-video-camera')
-                ->color($pendingVideos > 0 ? 'danger' : 'primary')
+                ->descriptionIcon('heroicon-m-document-check')
+                ->color('info')
                 ->chart([3, 7, 14, 20, 28, $totalDocuments + $totalVideos]),
 
             Stat::make(__('admin.widget_total_applications'), number_format($totalApplications))
                 ->description(__('admin.widget_applications_desc'))
                 ->descriptionIcon('heroicon-m-briefcase')
-                ->color('emerald')
+                ->color('success')
                 ->chart([1, 5, 9, 15, 22, $totalApplications]),
         ];
     }

@@ -1,0 +1,235 @@
+/* M-Kemet Admin — Clean White & Logo Sky-Blue Theme */
+
+:root {
+    --mk-brand: #60a5fa;
+    --mk-brand-strong: #0284c7;
+    --mk-brand-soft: #eff8ff;
+    --mk-canvas: #f5f9ff;
+    --mk-surface: #ffffff;
+    --mk-surface-subtle: #f8fbff;
+    --mk-border: #e1eefb;
+    --mk-border-strong: #cde2f7;
+    --mk-text: #0f172a;
+    --mk-text-muted: #64748b;
+}
+
+.dark {
+    --mk-canvas: #090d16;
+    --mk-surface: #0f172a;
+    --mk-surface-subtle: #131c31;
+    --mk-border: rgba(148, 163, 184, 0.16);
+    --mk-border-strong: rgba(148, 163, 184, 0.25);
+    --mk-text: #f8fafc;
+    --mk-text-muted: #94a3b8;
+}
+
+/* Light mode crisp white + ice-blue surfaces */
+html:not(.dark) body.fi-body {
+    background-color: var(--mk-canvas) !important;
+    color: var(--mk-text);
+}
+
+html:not(.dark) .fi-topbar {
+    background-color: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--mk-border) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+html:not(.dark) .fi-sidebar {
+    background-color: var(--mk-surface) !important;
+    border-inline-end: 1px solid var(--mk-border) !important;
+}
+
+html:not(.dark) .fi-sidebar-header {
+    background-color: var(--mk-surface) !important;
+    border-bottom: 1px solid var(--mk-border) !important;
+}
+
+/* Sidebar navigation items */
+html:not(.dark) .fi-sidebar-item-btn {
+    border-radius: 10px !important;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+html:not(.dark) .fi-sidebar-item-btn:hover {
+    background-color: #f0f9ff !important;
+}
+
+html:not(.dark) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background: linear-gradient(90deg, rgba(96, 165, 250, 0.16), rgba(56, 189, 248, 0.08)) !important;
+    color: #0369a1 !important;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.28);
+}
+
+html:not(.dark) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-icon,
+html:not(.dark) .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label {
+    color: #0284c7 !important;
+}
+
+/* Elevated clean white cards across sections, widgets, and tables */
+html:not(.dark) .fi-section,
+html:not(.dark) .fi-wi-stats-overview-stat,
+html:not(.dark) .fi-wi-chart,
+html:not(.dark) .fi-wi-account,
+html:not(.dark) .fi-ta-ctn,
+html:not(.dark) .fi-fo-tabs,
+html:not(.dark) .fi-modal-window {
+    background-color: var(--mk-surface) !important;
+    border: 1px solid var(--mk-border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 16px rgba(56, 189, 248, 0.04) !important;
+}
+
+html:not(.dark) .fi-section-header {
+    border-bottom: 1px solid #edf5fe !important;
+}
+
+html:not(.dark) .fi-section-header-icon {
+    color: #0ea5e9 !important;
+}
+
+html:not(.dark) .fi-section-header-description,
+html:not(.dark) .fi-header-subheading {
+    color: var(--mk-text-muted) !important;
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+}
+
+/* Tables */
+html:not(.dark) .fi-ta-header-cell {
+    background-color: #f8fbff !important;
+}
+
+html:not(.dark) .fi-ta-row:hover {
+    background-color: #f4f9ff !important;
+}
+
+/* Subtle clean button radius */
+.fi-btn {
+    border-radius: 10px !important;
+}
+
+/* Red badge specifically crisp for unread notifications (sidebar & topbar bell) */
+.fi-topbar-database-notifications-btn .fi-badge,
+.fi-sidebar-item-badge-ctn .fi-badge {
+    border-radius: 9999px !important;
+    font-weight: 700 !important;
+}
+
+html:not(.dark) .fi-topbar-database-notifications-btn .fi-badge {
+    background-color: #fee2e2 !important;
+    color: #dc2626 !important;
+    box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.22);
+}
+
+/* Media preview boxes (documents & video player) */
+.mk-media-box {
+    background: var(--mk-surface-subtle);
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--mk-border);
+    margin-top: 6px;
+}
+
+.mk-media-frame {
+    background: #ffffff;
+    border: 1px solid var(--mk-border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.dark .mk-media-frame {
+    background: #090d16;
+}
+
+.mk-media-title {
+    color: var(--mk-text);
+    font-size: 13px;
+    font-weight: 600;
+    word-break: break-all;
+}
+
+.mk-media-subtitle {
+    color: var(--mk-text-muted);
+    font-size: 11px;
+}
+
+.mk-media-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.mk-media-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.mk-media-btn-primary:hover {
+    background: #bae6fd;
+}
+
+.dark .mk-media-btn-primary {
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.3);
+}
+
+.mk-media-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--mk-text-muted);
+    border: 1px solid var(--mk-border-strong);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.mk-media-btn-secondary:hover {
+    background: rgba(96, 165, 250, 0.08);
+    color: var(--mk-brand-strong);
+}
+
+.mk-media-alert {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.mk-media-alert-danger {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #dc2626;
+}
+
+.dark .mk-media-alert-danger {
+    color: #f87171;
+}
+
+.mk-media-alert-warn {
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    color: #b45309;
+}
+
+.dark .mk-media-alert-warn {
+    color: #fbbf24;
+}

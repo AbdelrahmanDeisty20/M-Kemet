@@ -14,6 +14,7 @@ class QualificationInfolist
         return $schema
             ->components([
                 Section::make(fn () => __('admin.sec_qualification_details'))
+                    ->description(fn () => __('admin.sec_qualification_details_desc'))
                     ->icon('heroicon-o-academic-cap')
                     ->columns(['default' => 1, 'sm' => 2])
                     ->schema([
@@ -35,6 +36,7 @@ class QualificationInfolist
                     ]),
 
                 Section::make(fn () => __('admin.sec_system_info'))
+                    ->description(fn () => __('admin.sec_system_info_desc'))
                     ->icon('heroicon-o-clock')
                     ->columns(['default' => 1, 'sm' => 2])
                     ->schema([

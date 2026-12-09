@@ -14,6 +14,7 @@ class AppNotificationInfolist
         return $schema
             ->components([
                 Section::make(fn () => __('admin.sec_notification_info'))
+                    ->description(fn () => __('admin.sec_notification_info_desc'))
                     ->icon('heroicon-o-bell')
                     ->columns(['default' => 1, 'sm' => 3])
                     ->schema([
@@ -31,6 +32,7 @@ class AppNotificationInfolist
                     ]),
 
                 Section::make(fn () => __('admin.sec_system_info'))
+                    ->description(fn () => __('admin.sec_system_info_desc'))
                     ->icon('heroicon-o-clock')
                     ->columns(['default' => 1, 'sm' => 2])
                     ->schema([
@@ -45,6 +47,7 @@ class AppNotificationInfolist
                     ]),
 
                 Section::make(fn () => __('admin.sec_notification_body'))
+                    ->description(fn () => __('admin.sec_notification_body_desc'))
                     ->icon('heroicon-o-chat-bubble-bottom-center-text')
                     ->columns(['default' => 1, 'md' => 2])
                     ->columnSpanFull()

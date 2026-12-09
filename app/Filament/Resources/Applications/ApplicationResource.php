@@ -28,18 +28,6 @@ class ApplicationResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'code';
 
-    public static function getNavigationBadge(): ?string
-    {
-        $count = Application::where('status', 'pending')->count();
-
-        return $count > 0 ? (string) $count : null;
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'amber';
-    }
-
     public static function getNavigationGroup(): ?string
     {
         return __('admin.nav_contact_requests');

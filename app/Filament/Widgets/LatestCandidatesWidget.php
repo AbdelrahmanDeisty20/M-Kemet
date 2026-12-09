@@ -18,6 +18,7 @@ class LatestCandidatesWidget extends BaseWidget
     {
         return $table
             ->heading(fn () => __('admin.widget_latest_candidates'))
+            ->description(fn () => __('admin.widget_latest_candidates_desc'))
             ->query(
                 UserProfile::query()->with(['user', 'profession'])->latest('created_at')->limit(5)
             )
@@ -37,7 +38,7 @@ class LatestCandidatesWidget extends BaseWidget
                     ->label(fn () => __('admin.field_profession'))
                     ->default('-')
                     ->badge()
-                    ->color('info'),
+                    ->color('primary'),
 
                 Tables\Columns\TextColumn::make('status')
                     ->label(fn () => __('admin.profile_status'))
@@ -65,6 +66,7 @@ class LatestCandidatesWidget extends BaseWidget
                 Action::make('view')
                     ->label(fn () => __('admin.view_details'))
                     ->icon('heroicon-m-eye')
+                    ->color('gray')
                     ->url(fn (UserProfile $record): string => UserProfileResource::getUrl('view', ['record' => $record])),
             ]);
     }

@@ -6,7 +6,7 @@ use App\Filament\Resources\Applications\ApplicationResource;
 use App\Filament\Resources\UserProfiles\UserProfileResource;
 use App\Models\Application;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -33,12 +33,14 @@ class ApplicationsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->heading(fn () => __('admin.company_requests_title'))
+            ->description(fn () => __('admin.sec_company_requests_desc'))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('code')
                     ->label(fn () => __('admin.request_code'))
                     ->badge()
-                    ->color('warning')
+                    ->color('gray')
                     ->extraAttributes(['dir' => 'ltr'])
                     ->searchable(),
                 TextColumn::make('candidateProfile.user.name')
@@ -51,19 +53,19 @@ class ApplicationsRelationManager extends RelationManager
                 TextColumn::make('status')
                     ->label(fn () => __('admin.status'))
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn (?string $state): string => match ($state) {
                         'accepted'  => 'success',
                         'pending'   => 'warning',
                         'rejected'  => 'danger',
                         'completed' => 'info',
                         default     => 'gray',
                     })
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
                         'accepted'  => __('admin.status_accepted'),
                         'pending'   => __('admin.status_waiting'),
                         'rejected'  => __('admin.status_rejected'),
                         'completed' => __('admin.status_completed'),
-                        default     => $state,
+                        default     => $state ?? '-',
                     }),
                 TextColumn::make('notes')
                     ->label(fn () => __('admin.notes'))
@@ -77,18 +79,22 @@ class ApplicationsRelationManager extends RelationManager
             ])
             ->recordActions([
                 Action::make('change_status')
-                    ->label(fn () => __('admin.change_status'))
-                    ->icon('heroicon-o-arrow-path')
-                    ->color('warning')
+                    ->label(fn () => __('admin.update_status_action'))
+                    ->button()
+                    ->outlined()
+                    ->size('sm')
+                    ->color('primary')
+                    ->modalHeading(fn () => __('admin.change_status'))
                     ->schema([
-                        Select::make('status')
+                        Radio::make('status')
                             ->label(fn () => __('admin.new_request_status'))
                             ->options([
-                                'pending'   => __('admin.status_waiting'),
                                 'accepted'  => __('admin.status_accepted'),
-                                'rejected'  => __('admin.status_rejected'),
                                 'completed' => __('admin.status_completed'),
+                                'pending'   => __('admin.status_waiting'),
+                                'rejected'  => __('admin.status_rejected'),
                             ])
+                            ->inline()
                             ->default(fn (Application $record) => $record->status)
                             ->required(),
                         Textarea::make('notes')
@@ -109,7 +115,7 @@ class ApplicationsRelationManager extends RelationManager
                     }),
                 Action::make('view')
                     ->label(fn () => __('admin.view_details'))
-                    ->icon('heroicon-m-eye')
+                    ->color('gray')
                     ->url(fn ($record): string => ApplicationResource::getUrl('view', ['record' => $record])),
             ]);
     }

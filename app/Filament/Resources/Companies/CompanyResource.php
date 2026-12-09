@@ -32,16 +32,6 @@ class CompanyResource extends Resource
         return __('admin.nav_user_management');
     }
 
-    public static function getNavigationBadge(): ?string
-    {
-        return null;
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'amber';
-    }
-
     public static function getNavigationLabel(): string
     {
         return __('admin.companies');

@@ -28,6 +28,7 @@ class UserProfileInfolist
                     ->columnSpanFull()
                     ->schema([
                         Section::make(fn () => __('admin.sec_user_info'))
+                            ->description(fn () => __('admin.sec_user_info_desc'))
                             ->icon('heroicon-o-user')
                             ->columns(['default' => 1, 'sm' => 2])
                             ->schema([
@@ -59,13 +60,14 @@ class UserProfileInfolist
                             ]),
 
                         Section::make(fn () => __('admin.sec_professional_info'))
+                            ->description(fn () => __('admin.sec_professional_info_desc'))
                             ->icon('heroicon-o-briefcase')
                             ->columns(['default' => 1, 'sm' => 2])
                             ->schema([
                                 TextEntry::make('profession.title')
                                     ->label(fn () => __('admin.main_profession'))
                                     ->badge()
-                                    ->color('info')
+                                    ->color('primary')
                                     ->placeholder('-'),
                                 TextEntry::make('sub_specialization')
                                     ->label(fn () => __('admin.sub_specialization'))
@@ -73,7 +75,7 @@ class UserProfileInfolist
                                 TextEntry::make('qualificationRelation.name')
                                     ->label(fn () => __('admin.field_qualification'))
                                     ->badge()
-                                    ->color('primary')
+                                    ->color('gray')
                                     ->placeholder('-'),
                                 TextEntry::make('experience_years')
                                     ->label(fn () => __('admin.experience_years'))
@@ -96,18 +98,19 @@ class UserProfileInfolist
                             ]),
 
                         Section::make(fn () => __('admin.sec_skills_targets'))
+                            ->description(fn () => __('admin.sec_skills_targets_desc'))
                             ->icon('heroicon-o-sparkles')
                             ->columns(['default' => 1, 'sm' => 2])
                             ->schema([
                                 TextEntry::make('targetCountries.name')
                                     ->label(fn () => __('admin.target_countries'))
                                     ->badge()
-                                    ->color('success')
+                                    ->color('primary')
                                     ->placeholder('-'),
                                 TextEntry::make('languages')
                                     ->label(fn () => __('admin.languages'))
                                     ->badge()
-                                    ->color('primary')
+                                    ->color('gray')
                                     ->placeholder('-'),
                                 TextEntry::make('skills')
                                     ->label(fn () => __('admin.skills'))
@@ -122,6 +125,7 @@ class UserProfileInfolist
                             ]),
 
                         Section::make(fn () => __('admin.sec_profile_status'))
+                            ->description(fn () => __('admin.sec_profile_status_desc'))
                             ->icon('heroicon-o-shield-check')
                             ->columns(['default' => 1, 'sm' => 2])
                             ->schema([
@@ -142,9 +146,10 @@ class UserProfileInfolist
                                     })
                                     ->suffixAction(
                                         Action::make('changeCandidateStatus')
-                                            ->label(fn () => __('admin.change_candidate_status'))
-                                            ->icon('heroicon-o-pencil-square')
-                                            ->color('warning')
+                                            ->label(fn () => __('admin.update_status_action'))
+                                            ->icon('heroicon-m-pencil')
+                                            ->color('gray')
+                                            ->link()
                                             ->schema([
                                                 Select::make('status')
                                                     ->label(fn () => __('admin.new_candidate_status'))
@@ -196,6 +201,7 @@ class UserProfileInfolist
                     ->columnSpanFull()
                     ->schema([
                         Section::make(fn () => __('admin.sec_intro_video'))
+                            ->description(fn () => __('admin.sec_intro_video_desc'))
                             ->icon('heroicon-o-video-camera')
                             ->columnSpan(['default' => 1, 'lg' => 1])
                             ->schema([
@@ -217,9 +223,10 @@ class UserProfileInfolist
                                     })
                                     ->suffixAction(
                                         Action::make('changeVideoStatus')
-                                            ->label(fn () => __('admin.change_video_status'))
-                                            ->icon('heroicon-o-pencil-square')
-                                            ->color('warning')
+                                            ->label(fn () => __('admin.update_status_action'))
+                                            ->icon('heroicon-m-pencil')
+                                            ->color('gray')
+                                            ->link()
                                             ->visible(fn (?UserProfile $record): bool => filled($record?->video))
                                             ->schema([
                                                 Select::make('status')
@@ -271,6 +278,7 @@ class UserProfileInfolist
                             ]),
 
                         Section::make(fn () => __('admin.sec_documents_list'))
+                            ->description(fn () => __('admin.sec_documents_list_desc'))
                             ->icon('heroicon-o-document-text')
                             ->columnSpan(['default' => 1, 'lg' => 2])
                             ->schema([
@@ -297,9 +305,10 @@ class UserProfileInfolist
                                             ->formatStateUsing(fn ($state): string => $state ? __('admin.status_approved') : __('admin.status_rejected'))
                                             ->suffixAction(
                                                 Action::make('changeDocumentStatus')
-                                                    ->label(fn () => __('admin.change_document_status'))
-                                                    ->icon('heroicon-o-pencil-square')
-                                                    ->color('warning')
+                                                    ->label(fn () => __('admin.update_status_action'))
+                                                    ->icon('heroicon-m-pencil')
+                                                    ->color('gray')
+                                                    ->link()
                                                     ->schema([
                                                         Toggle::make('is_approved')
                                                             ->label(fn () => __('admin.approved_toggle'))

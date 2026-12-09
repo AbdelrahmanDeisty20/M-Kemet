@@ -15,6 +15,11 @@ class UsersRegistrationChartWidget extends ChartWidget
         return __('admin.widget_registrations_heading');
     }
 
+    public function getDescription(): ?string
+    {
+        return __('admin.widget_registrations_desc');
+    }
+
     protected function getData(): array
     {
         $months = collect();
@@ -45,16 +50,16 @@ class UsersRegistrationChartWidget extends ChartWidget
                 [
                     'label'           => __('admin.candidates'),
                     'data'            => $candidateCounts->toArray(),
-                    'borderColor'     => '#0284c7',
-                    'backgroundColor' => 'rgba(2, 132, 199, 0.15)',
+                    'borderColor'     => '#0ea5e9',
+                    'backgroundColor' => 'rgba(14, 165, 233, 0.14)',
                     'fill'            => true,
                     'tension'         => 0.4,
                 ],
                 [
                     'label'           => __('admin.companies'),
                     'data'            => $companyCounts->toArray(),
-                    'borderColor'     => '#f59e0b',
-                    'backgroundColor' => 'rgba(245, 158, 11, 0.15)',
+                    'borderColor'     => '#60a5fa',
+                    'backgroundColor' => 'rgba(96, 165, 250, 0.12)',
                     'fill'            => true,
                     'tension'         => 0.4,
                 ],

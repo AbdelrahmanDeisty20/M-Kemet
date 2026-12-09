@@ -65,7 +65,7 @@ class DocumentImageStreamingTest extends TestCase
         $listRes = $this->getJson('/api/job-seekers');
         $listRes->assertOk();
 
-        $card = collect($listRes->json('data.items'))->firstWhere('id', $candidate->id);
+        $card = collect($listRes->json('data'))->firstWhere('id', $candidate->id);
         $this->assertNotNull($card);
         $this->assertStringContainsString("/documents/{$photoDoc->id}/file", $card['profile_photo']);
         $this->assertStringNotContainsString('/storage/documents/', $card['profile_photo']);
@@ -122,6 +122,10 @@ class DocumentImageStreamingTest extends TestCase
         $this->assertStringContainsString("/documents/{$docId}/file", $returnedUrl);
         $this->assertStringContainsString('signature=', $returnedUrl);
         $this->assertStringNotContainsString('/storage/documents/', $returnedUrl);
+
+        // Simulate fresh anonymous HTTP requests (remove persisted Bearer header and cached guard)
+        $this->withoutToken();
+        \Illuminate\Support\Facades\Auth::forgetGuards();
 
         // Signed URL works directly without Bearer token (for candidate preview / Image.network)
         $this->get($returnedUrl)->assertOk();

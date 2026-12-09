@@ -10,10 +10,17 @@ class ViewCompany extends ViewRecord
 {
     protected static string $resource = CompanyResource::class;
 
+    public function getSubheading(): ?string
+    {
+        return __('admin.sub_companies_list');
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            EditAction::make()
+                ->color('gray')
+                ->outlined(),
         ];
     }
 }

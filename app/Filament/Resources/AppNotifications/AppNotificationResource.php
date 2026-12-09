@@ -46,7 +46,7 @@ class AppNotificationResource extends Resource
 
     public static function getNavigationBadgeColor(): ?string
     {
-        return 'info';
+        return 'danger';
     }
 
     public static function getNavigationGroup(): ?string

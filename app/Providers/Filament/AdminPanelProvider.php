@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Http\Middleware\SetLocale;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
+use Filament\Enums\ThemeMode;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -15,6 +16,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -31,6 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->defaultThemeMode(ThemeMode::Light)
             ->brandLogo(fn () => view('filament.components.brand'))
             ->brandLogoHeight('2.75rem')
             ->favicon(asset('images/logo.png'))
@@ -39,16 +42,17 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->spa()
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Sky,
                 'gray'    => Color::Slate,
-                'info'    => Color::Sky,
+                'info'    => Color::Blue,
                 'success' => Color::Emerald,
                 'warning' => Color::Amber,
                 'danger'  => Color::Rose,
-                'amber'   => Color::Amber,
-                'emerald' => Color::Emerald,
-                'purple'  => Color::Purple,
             ])
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => '<link rel="stylesheet" href="' . asset('css/filament/mkemet-theme.css') . '?v=20261209" />'
+            )
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->navigationGroups([

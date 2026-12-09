@@ -5,7 +5,7 @@ namespace App\Filament\Resources\Applications\Pages;
 use App\Filament\Resources\Applications\ApplicationResource;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
@@ -18,18 +18,19 @@ class ViewApplication extends ViewRecord
     {
         return [
             Action::make('change_status')
-                ->label(fn () => __('admin.change_status'))
-                ->icon('heroicon-o-pencil-square')
+                ->label(fn () => __('admin.update_status_action'))
                 ->color('primary')
-                ->form([
-                    Select::make('status')
+                ->modalHeading(fn () => __('admin.change_status'))
+                ->schema([
+                    Radio::make('status')
                         ->label(fn () => __('admin.new_request_status'))
                         ->options([
-                            'pending'   => __('admin.status_waiting'),
                             'accepted'  => __('admin.status_accepted'),
-                            'rejected'  => __('admin.status_rejected'),
                             'completed' => __('admin.status_completed'),
+                            'pending'   => __('admin.status_waiting'),
+                            'rejected'  => __('admin.status_rejected'),
                         ])
+                        ->inline()
                         ->default(fn ($record) => $record->status)
                         ->required(),
                     Textarea::make('notes')
@@ -50,7 +51,9 @@ class ViewApplication extends ViewRecord
                 }),
 
             EditAction::make()
-                ->label(fn () => __('admin.edit_details')),
+                ->label(fn () => __('admin.edit_details'))
+                ->color('gray')
+                ->outlined(),
         ];
     }
 }

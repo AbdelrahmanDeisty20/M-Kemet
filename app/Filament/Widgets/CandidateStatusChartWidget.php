@@ -14,6 +14,11 @@ class CandidateStatusChartWidget extends ChartWidget
         return __('admin.widget_candidates_status_heading');
     }
 
+    public function getDescription(): ?string
+    {
+        return __('admin.widget_candidates_status_desc');
+    }
+
     protected function getData(): array
     {
         $approved = UserProfile::where('status', 'approved')->count();
@@ -27,8 +32,8 @@ class CandidateStatusChartWidget extends ChartWidget
                     'data'  => [$approved, $pending, $rejected],
                     'backgroundColor' => [
                         '#10b981',
-                        '#f59e0b',
-                        '#ef4444',
+                        '#60a5fa',
+                        '#f43f5e',
                     ],
                 ],
             ],
