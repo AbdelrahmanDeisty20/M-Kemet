@@ -24,6 +24,13 @@ class ProfessionResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    protected static ?string $recordTitleAttribute = 'title_ar';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['title_ar', 'title_en', 'category'];
+    }
+
     public static function getRecordTitle(?object $record): string | \Illuminate\Contracts\Support\Htmlable | null
     {
         return $record?->title ?? parent::getRecordTitle($record);

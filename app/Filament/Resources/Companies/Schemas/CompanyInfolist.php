@@ -34,7 +34,7 @@ class CompanyInfolist
                                         ->color('warning')
                                         ->placeholder('-'),
                                     TextEntry::make('profession.title')
-                                        ->label(fn () => __('admin.profession'))
+                                        ->label(fn () => __('admin.field_profession'))
                                         ->badge()
                                         ->color('info')
                                         ->placeholder('-'),
@@ -46,7 +46,7 @@ class CompanyInfolist
                                         ->label(fn () => __('admin.age'))
                                         ->placeholder('-'),
                                     TextEntry::make('country.name')
-                                        ->label(fn () => __('admin.country'))
+                                        ->label(fn () => __('admin.field_country'))
                                         ->placeholder('-'),
                                     TextEntry::make('city')
                                         ->label(fn () => __('admin.city'))

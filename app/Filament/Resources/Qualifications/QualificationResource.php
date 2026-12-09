@@ -24,6 +24,13 @@ class QualificationResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    protected static ?string $recordTitleAttribute = 'name_ar';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name_ar', 'name_en', 'code'];
+    }
+
     public static function getRecordTitle(?object $record): string | \Illuminate\Contracts\Support\Htmlable | null
     {
         return $record?->name ?? parent::getRecordTitle($record);

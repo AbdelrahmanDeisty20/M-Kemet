@@ -1,20 +1,18 @@
-<div class="fi-header flex flex-col gap-y-4 pb-4">
-    <!-- Breadcrumbs & Title Section (Full Width Top) -->
-    <div class="space-y-1">
+<div class="fi-header" style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px;">
+    <div>
         @if (!empty($breadcrumbs))
             <x-filament::breadcrumbs :breadcrumbs="$breadcrumbs" />
         @endif
-        
-        <div class="flex items-center gap-3 pt-1">
-            <h1 class="fi-header-heading text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">
+
+        <div style="display: flex; align-items: center; gap: 12px; padding-top: 4px;">
+            <h1 class="fi-header-heading">
                 {{ $title }}
             </h1>
         </div>
     </div>
 
-    <!-- Actions Section (Full Width Bottom, Flex Wrapped) -->
     @if (!empty($actions))
-        <div class="flex flex-wrap items-center gap-3 pt-2">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 4px;">
             <x-filament::actions :actions="$actions" />
         </div>
     @endif

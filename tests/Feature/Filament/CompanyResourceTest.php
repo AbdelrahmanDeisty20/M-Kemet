@@ -139,11 +139,18 @@ class CompanyResourceTest extends TestCase
             ->assertOk()
             ->assertSee('شركة الأفق')
             ->assertSee('محاسب قانوني')
-            ->assertSee('12,000')
+            ->assertSee('١٢٬٠٠٠')
             ->assertSee('من 25 إلى 35')
             ->assertSee('الإمارات')
             ->assertDontSee('رقم السجل التجاري')
             ->assertDontSee('حالة واعتماد الشركة');
+
+        $this->withSession(['locale' => 'en'])
+            ->get("/admin/companies/{$company->id}")
+            ->assertOk()
+            ->assertSee('Accountant')
+            ->assertSee('12,000')
+            ->assertSee('UAE');
 
         $this->get("/admin/companies/{$company->id}/edit")
             ->assertOk()

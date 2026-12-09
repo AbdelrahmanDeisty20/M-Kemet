@@ -52,7 +52,7 @@ class UserProfileInfolist
                     ->columnSpanFull()
                     ->schema([
                         TextEntry::make('qualificationRelation.name')
-                            ->label(fn () => __('admin.qualification'))
+                            ->label(fn () => __('admin.field_qualification'))
                             ->badge()
                             ->color('primary')
                             ->placeholder('-'),

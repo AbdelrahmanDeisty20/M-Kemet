@@ -32,7 +32,7 @@ class UserProfilesTable
                     })
                     ->sortable(),
                 TextColumn::make('profession.title')
-                    ->label(fn () => __('admin.profession'))
+                    ->label(fn () => __('admin.field_profession'))
                     ->badge()
                     ->color('info')
                     ->description(fn ($record) => $record->sub_specialization)
@@ -44,7 +44,7 @@ class UserProfilesTable
                                 ->orWhere('title_en', 'like', "%{$search}%"));
                     }),
                 TextColumn::make('qualificationRelation.name')
-                    ->label(fn () => __('admin.qualification'))
+                    ->label(fn () => __('admin.field_qualification'))
                     ->badge()
                     ->color('primary')
                     ->placeholder('-')
@@ -99,12 +99,12 @@ class UserProfilesTable
                         'rejected' => __('admin.status_rejected'),
                     ]),
                 SelectFilter::make('qualification_id')
-                    ->label(fn () => __('admin.qualification'))
+                    ->label(fn () => __('admin.field_qualification'))
                     ->relationship('qualificationRelation', fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
                     ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
                     ->preload(),
                 SelectFilter::make('profession_id')
-                    ->label(fn () => __('admin.profession'))
+                    ->label(fn () => __('admin.field_profession'))
                     ->relationship('profession', fn () => app()->getLocale() === 'en' ? 'title_en' : 'title_ar')
                     ->getOptionLabelFromRecordUsing(fn ($record) => $record->title)
                     ->preload(),

@@ -24,6 +24,8 @@ class AppNotificationResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
+    protected static ?string $recordTitleAttribute = 'title_ar';
+
     public static function getRecordTitle(?object $record): string | \Illuminate\Contracts\Support\Htmlable | null
     {
         if (! $record) {

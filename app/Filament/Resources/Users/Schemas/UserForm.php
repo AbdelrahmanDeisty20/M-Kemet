@@ -35,7 +35,7 @@ class UserForm
                             ->unique(ignoreRecord: true)
                             ->maxLength(20),
                         Select::make('country_id')
-                            ->label(fn () => __('admin.country'))
+                            ->label(fn () => __('admin.field_country'))
                             ->relationship('country', fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
                             ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
                             ->searchable(['name_ar', 'name_en'])

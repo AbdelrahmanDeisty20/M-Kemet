@@ -34,7 +34,7 @@ class CompanyForm
                                         ->label(fn () => __('admin.industry'))
                                         ->maxLength(255),
                                     Select::make('country_id')
-                                        ->label(fn () => __('admin.country'))
+                                        ->label(fn () => __('admin.field_country'))
                                         ->relationship(
                                             'country',
                                             fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar'
@@ -58,7 +58,7 @@ class CompanyForm
                                 ->columns(['default' => 1, 'sm' => 3])
                                 ->schema([
                                     Select::make('profession_id')
-                                        ->label(fn () => __('admin.profession'))
+                                        ->label(fn () => __('admin.field_profession'))
                                         ->relationship(
                                             'profession',
                                             fn () => app()->getLocale() === 'en' ? 'title_en' : 'title_ar'

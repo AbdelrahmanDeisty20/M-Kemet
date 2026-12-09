@@ -74,7 +74,7 @@ class UserInfolist
                             ->color('info')
                             ->placeholder(fn () => __('admin.no_roles')),
                         TextEntry::make('country.name')
-                            ->label(fn () => __('admin.country'))
+                            ->label(fn () => __('admin.field_country'))
                             ->placeholder('-'),
                         IconEntry::make('is_notify')
                             ->label(fn () => __('admin.is_notify'))

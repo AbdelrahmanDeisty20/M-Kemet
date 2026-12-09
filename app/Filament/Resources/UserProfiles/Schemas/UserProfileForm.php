@@ -51,7 +51,7 @@ class UserProfileForm
                     ->columnSpanFull()
                     ->schema([
                         Select::make('qualification_id')
-                            ->label(fn () => __('admin.qualification'))
+                            ->label(fn () => __('admin.field_qualification'))
                             ->relationship('qualificationRelation', fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
                             ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
                             ->searchable(['name_ar', 'name_en'])

@@ -13,6 +13,8 @@ class ApplicationsRelationManager extends RelationManager
 {
     protected static string $relationship = 'applications';
 
+    protected static bool $isLazy = false;
+
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('admin.company_requests_title');

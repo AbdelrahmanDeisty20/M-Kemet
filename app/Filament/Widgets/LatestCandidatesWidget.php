@@ -34,7 +34,7 @@ class LatestCandidatesWidget extends BaseWidget
                     ->default('-'),
 
                 Tables\Columns\TextColumn::make('profession.title')
-                    ->label(fn () => __('admin.profession'))
+                    ->label(fn () => __('admin.field_profession'))
                     ->default('-')
                     ->badge()
                     ->color('info'),

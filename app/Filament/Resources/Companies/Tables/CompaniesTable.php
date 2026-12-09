@@ -33,7 +33,7 @@ class CompaniesTable
                     })
                     ->sortable(),
                 TextColumn::make('profession.title')
-                    ->label(fn () => __('admin.profession'))
+                    ->label(fn () => __('admin.field_profession'))
                     ->badge()
                     ->color('info')
                     ->placeholder('-')
@@ -52,7 +52,7 @@ class CompaniesTable
                     ->searchable()
                     ->placeholder('-'),
                 TextColumn::make('country.name')
-                    ->label(fn () => __('admin.country'))
+                    ->label(fn () => __('admin.field_country'))
                     ->placeholder('-')
                     ->searchable(query: function (Builder $query, string $search) {
                         $query->whereHas('country', fn (Builder $q) => $q
@@ -79,12 +79,12 @@ class CompaniesTable
             ])
             ->filters([
                 SelectFilter::make('profession_id')
-                    ->label(fn () => __('admin.profession'))
+                    ->label(fn () => __('admin.field_profession'))
                     ->relationship('profession', fn () => app()->getLocale() === 'en' ? 'title_en' : 'title_ar')
                     ->getOptionLabelFromRecordUsing(fn ($record) => $record->title)
                     ->preload(),
                 SelectFilter::make('country_id')
-                    ->label(fn () => __('admin.country'))
+                    ->label(fn () => __('admin.field_country'))
                     ->relationship('country', fn () => app()->getLocale() === 'en' ? 'name_en' : 'name_ar')
                     ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
                     ->preload(),

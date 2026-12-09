@@ -2,6 +2,10 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Filament\Widgets\CandidateStatusChartWidget;
+use App\Filament\Widgets\LatestCandidatesWidget;
+use App\Filament\Widgets\StatsOverviewWidget;
+use App\Filament\Widgets\UsersRegistrationChartWidget;
 use App\Models\Application;
 use App\Models\AppNotification;
 use App\Models\Bookmark;
@@ -16,6 +20,7 @@ use App\Models\User;
 use App\Models\UserProfile;
 use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -86,15 +91,28 @@ class AdminBilingualAndAllResourcesTest extends TestCase
             ->assertSee('السعودية')
             ->assertSee('طلبات التواصل المرسلة');
 
-        // English via LanguageSwitch session / cookie
+        // Clear scoped Filament NavigationManager between requests (matches real HTTP request lifecycle)
+        $this->app->forgetScopedInstances();
+
+        // English via LanguageSwitch session
         $this->withSession(['locale' => 'en'])
             ->get('/admin')
             ->assertOk()
             ->assertSee('dir="ltr"', false)
             ->assertSee('Job Seekers')
             ->assertSee('Users &amp; Job Seekers', false)
-            ->assertSee('Latest Job Seeker Registrations')
-            ->assertDontSee('أحدث طلبات انضمام الباحثين عن عمل');
+            ->assertDontSee('إدارة المستخدمين والباحثين');
+
+        app()->setLocale('en');
+        Livewire::test(StatsOverviewWidget::class)
+            ->assertOk()
+            ->assertSee('Job Seekers')
+            ->assertSee('Companies');
+        Livewire::test(UsersRegistrationChartWidget::class)->assertOk();
+        Livewire::test(CandidateStatusChartWidget::class)->assertOk();
+        Livewire::test(LatestCandidatesWidget::class)
+            ->assertOk()
+            ->assertSee('Latest Job Seeker Registrations');
 
         $this->withSession(['locale' => 'en'])
             ->get('/admin/companies/create')
@@ -112,6 +130,8 @@ class AdminBilingualAndAllResourcesTest extends TestCase
             ->assertSee('Saudi Arabia')
             ->assertSee('Sent Contact Requests')
             ->assertDontSee('مهندس برمجيات');
+
+        $this->app->forgetScopedInstances();
 
         // Switching via LanguageSwitch cookie (without session locale)
         $this->withUnencryptedCookie('filament_language_switch_locale', 'en')
