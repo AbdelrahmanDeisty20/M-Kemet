@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Filament\Resources\Applications\Pages\ViewApplication;
 use App\Filament\Resources\AppNotifications\AppNotificationResource;
 use App\Filament\Resources\Companies\Pages\ViewCompany;
 use Filament\Enums\ThemeMode;
@@ -509,33 +510,90 @@ class AdminBilingualAndAllResourcesTest extends TestCase
             ->assertActionVisible('approve_all')
             ->assertActionVisible('reject_partial');
 
+        // Pending application in ViewApplication shows accept_request & reject_request, hides badges
+        Livewire::test(ViewApplication::class, ['record' => $application->id])
+            ->assertActionVisible('accept_request')
+            ->assertActionVisible('reject_request')
+            ->assertActionHidden('status_accepted_badge')
+            ->assertActionHidden('status_rejected_badge');
+
         // Change Application status inside Candidate's ApplicationsRelationManager
         Livewire::test(\App\Filament\Resources\UserProfiles\RelationManagers\ApplicationsRelationManager::class, [
             'ownerRecord' => $profile,
             'pageClass'   => ViewUserProfile::class,
         ])
+            ->assertTableActionVisible('change_status', $application)
             ->callTableAction('change_status', $application, [
                 'status' => 'accepted',
                 'notes'  => 'Interview scheduled',
             ])
-            ->assertHasNoTableActionErrors();
+            ->assertHasNoTableActionErrors()
+            ->assertTableActionHidden('change_status', $application);
 
         $this->assertEquals('accepted', $application->fresh()->status);
         $this->assertEquals('Interview scheduled', $application->fresh()->notes);
 
-        // Change Application status inside Company's ApplicationsRelationManager
+        // Accepted ViewApplication shows "تم القبول" and hides decision buttons
+        Livewire::test(ViewApplication::class, ['record' => $application->id])
+            ->assertActionVisible('status_accepted_badge')
+            ->assertActionHidden('accept_request')
+            ->assertActionHidden('reject_request');
+
+        $this->get("/admin/applications/{$application->id}")
+            ->assertOk()
+            ->assertSee('تم القبول');
+
+        // Create second pending application to test rejecting via ViewApplication & Company's RelationManager
+        $secondCompany = Company::create([
+            'user_id'       => null,
+            'company_name'  => 'Al-Madar Group',
+            'profession_id' => $profession->id,
+            'country_id'    => $country->id,
+            'salary'        => 5500,
+            'age'           => '24-32',
+        ]);
+        $secondApplication = Application::create([
+            'company_id'           => $secondCompany->id,
+            'candidate_profile_id' => $profile->id,
+            'status'               => 'pending',
+            'notes'                => 'Second inquiry',
+        ]);
+
+        // Reject via ViewApplication -> shows "تم الرفض" and hides decision buttons
+        Livewire::test(ViewApplication::class, ['record' => $secondApplication->id])
+            ->callAction('reject_request', data: ['notes' => 'Not matching criteria'])
+            ->assertRedirect();
+
+        $this->assertEquals('rejected', $secondApplication->fresh()->status);
+
+        Livewire::test(ViewApplication::class, ['record' => $secondApplication->id])
+            ->assertActionVisible('status_rejected_badge')
+            ->assertActionHidden('accept_request')
+            ->assertActionHidden('reject_request');
+
+        // Company's ApplicationsRelationManager hides change_status on rejected/accepted rows and allows it on pending
+        $thirdApplication = Application::create([
+            'company_id'           => $company->id,
+            'candidate_profile_id' => $profile->id,
+            'status'               => 'pending',
+            'notes'                => 'Third inquiry',
+        ]);
+
         Livewire::test(\App\Filament\Resources\Companies\RelationManagers\ApplicationsRelationManager::class, [
             'ownerRecord' => $company,
             'pageClass'   => ViewCompany::class,
         ])
-            ->callTableAction('change_status', $application, [
-                'status' => 'completed',
-                'notes'  => 'Contract signed',
+            ->assertTableActionHidden('change_status', $application)
+            ->assertTableActionVisible('change_status', $thirdApplication)
+            ->callTableAction('change_status', $thirdApplication, [
+                'status' => 'rejected',
+                'notes'  => 'Position filled',
             ])
-            ->assertHasNoTableActionErrors();
+            ->assertHasNoTableActionErrors()
+            ->assertTableActionHidden('change_status', $thirdApplication);
 
-        $this->assertEquals('completed', $application->fresh()->status);
-        $this->assertEquals('Contract signed', $application->fresh()->notes);
+        $this->assertEquals('rejected', $thirdApplication->fresh()->status);
+        $this->assertEquals('Position filled', $thirdApplication->fresh()->notes);
 
         // Translation parity check
         $arKeys = array_keys(require lang_path('ar/admin.php'));

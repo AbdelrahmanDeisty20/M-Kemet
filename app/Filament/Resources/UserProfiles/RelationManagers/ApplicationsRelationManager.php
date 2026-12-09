@@ -86,6 +86,7 @@ class ApplicationsRelationManager extends RelationManager
                     ->outlined()
                     ->size('sm')
                     ->color('primary')
+                    ->visible(fn (Application $record): bool => $record->status === 'pending')
                     ->modalHeading(fn () => __('admin.change_status'))
                     ->schema([
                         Radio::make('status')

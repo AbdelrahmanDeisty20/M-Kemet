@@ -336,4 +336,9 @@ return [
     'reopen_review_success'       => 'تمت إعادة الملف لحالة قيد المراجعة.',
     'password_candidate_create_helper' => 'اختياري: إذا تُرك فارغاً يتم إنشاء كلمة مرور تلقائياً',
     'password_edit_helper'        => 'اتركه فارغاً للإبقاء على كلمة المرور الحالية',
+
+    // Application Decision Actions & Badges
+    'accept_request_action'       => 'قبول الطلب',
+    'reject_request_action'       => 'رفض الطلب',
+    'request_accepted_badge'      => 'تم القبول',
 ];

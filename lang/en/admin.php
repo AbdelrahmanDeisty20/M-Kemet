@@ -336,4 +336,9 @@ return [
     'reopen_review_success'       => 'Profile moved back to pending review.',
     'password_candidate_create_helper' => 'Optional: auto-generated if left blank',
     'password_edit_helper'        => 'Leave blank to keep the current password',
+
+    // Application Decision Actions & Badges
+    'accept_request_action'       => 'Accept Request',
+    'reject_request_action'       => 'Reject Request',
+    'request_accepted_badge'      => 'Accepted',
 ];
