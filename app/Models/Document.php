@@ -4,7 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 class Document extends Model
 {
@@ -30,19 +32,32 @@ class Document extends Model
             return $this->file_path;
         }
 
-        $cleanPath = ltrim(str_replace(['public/', 'storage/'], '', $this->file_path), '/');
+        if (Route::has('public.documents.file')) {
+            $isPubliclyViewable = $this->disk === 'public'
+                || $this->document_type === 'personal_photo'
+                || (bool) $this->is_approved
+                || $this->user?->candidateProfile?->status === 'approved';
 
-        if ($this->disk === 'public' || $this->document_type === 'personal_photo' || $this->is_image) {
-            return asset('storage/' . $cleanPath);
+            if ($isPubliclyViewable) {
+                return route('public.documents.file', $this->id);
+            }
+
+            return URL::temporarySignedRoute(
+                'public.documents.file',
+                now()->addHours(24),
+                ['document' => $this->id]
+            );
         }
 
-        if (\Illuminate\Support\Facades\Route::has('documents.file')) {
+        if (Route::has('documents.file')) {
             return route('documents.file', $this->id);
         }
 
-        if (\Illuminate\Support\Facades\Route::has('admin.documents.file')) {
+        if (Route::has('admin.documents.file')) {
             return route('admin.documents.file', $this->id);
         }
+
+        $cleanPath = ltrim(str_replace(['public/', 'storage/'], '', $this->file_path), '/');
 
         return asset('storage/' . $cleanPath);
     }

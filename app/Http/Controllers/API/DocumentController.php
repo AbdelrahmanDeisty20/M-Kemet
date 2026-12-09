@@ -12,28 +12,39 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class DocumentController extends Controller
 {
     /**
-     * Stream/View document file securely (PDFs, Images)
+     * Stream/View document file securely (Images, PDFs).
      */
     public function viewFile(Request $request, Document $document): BinaryFileResponse
     {
-        $authUser = Auth::guard('sanctum')->user() ?? $request->user();
+        $authUser = Auth::guard('sanctum')->user()
+            ?? Auth::guard('web')->user()
+            ?? $request->user();
 
-        // Allow access if owner, or if document is approved/belongs to an approved candidate
         $isOwner = $authUser && $document->user_id === $authUser->id;
-        $isApprovedCandidateDoc = $document->is_approved || $document->user?->candidateProfile?->status === 'approved';
+        $isAdmin = $authUser && $authUser->user_type === 'admin';
+        $isPubliclyViewable = $document->disk === 'public'
+            || $document->document_type === 'personal_photo'
+            || (bool) $document->is_approved
+            || $document->user?->candidateProfile?->status === 'approved';
+        $hasValidSignature = $request->hasValidSignature() || $request->hasValidSignature(false);
 
-        if (!$isOwner && !$isApprovedCandidateDoc) {
+        if (!$isOwner && !$isAdmin && !$isPubliclyViewable && !$hasValidSignature) {
             abort(403, __('messages.unauthorized'));
         }
 
-        $disk = $document->disk ?? 'private';
+        $disk = $document->disk ?? ($document->document_type === 'personal_photo' ? 'public' : 'private');
 
         if (!Storage::disk($disk)->exists($document->file_path)) {
-            abort(404, __('messages.notFound'));
+            $fallbackDisk = $disk === 'public' ? 'private' : 'public';
+            if (Storage::disk($fallbackDisk)->exists($document->file_path)) {
+                $disk = $fallbackDisk;
+            } else {
+                abort(404, __('messages.notFound'));
+            }
         }
 
         $path     = Storage::disk($disk)->path($document->file_path);
-        $mimeType = Storage::disk($disk)->mimeType($document->file_path);
+        $mimeType = Storage::disk($disk)->mimeType($document->file_path) ?: 'application/octet-stream';
 
         return response()->file($path, [
             'Content-Type'        => $mimeType,

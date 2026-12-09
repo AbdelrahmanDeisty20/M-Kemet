@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\API\DocumentController;
 use App\Http\Controllers\API\MigrationController;
 use App\Models\Document;
 use App\Models\Video;
@@ -24,6 +25,9 @@ Route::get('/videos/{video}/stream', function (Video $video) {
         'Content-Disposition' => 'inline; filename="' . basename($path) . '"',
     ]);
 })->name('public.videos.stream');
+
+Route::get('/documents/{document}/file', [DocumentController::class, 'viewFile'])
+    ->name('public.documents.file');
 
 Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::get('/documents/{document}/file', function (Document $document) {

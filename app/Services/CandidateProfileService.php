@@ -40,6 +40,7 @@ class CandidateProfileService
         }
 
         // Attach documents & video to profile for resource output
+        $user->documents->each->setRelation('user', $user);
         $profile->setRelation('documents', $user->documents);
         $profile->setRelation('video', $user->video);
 
@@ -113,14 +114,16 @@ class CandidateProfileService
             ]);
         }
 
-        // تحويل حالة الملف الشخصي للباحث دائماً إلى pending عند رفع أي وثيقة جديدة
         $profile = $user->candidateProfile()->first(); // fresh query — no cache
         if ($profile) {
             $profile->update([
                 'status'           => 'pending',
                 'rejection_reason' => null,
             ]);
+            $user->setRelation('candidateProfile', $profile);
         }
+
+        $document->setRelation('user', $user);
 
         // إرسال إشعار موحد للأدمن بالوثائق المرفوعة والمتبقية للمرشح
         \App\Services\AdminNotificationService::notifyDocumentUploaded($user);

@@ -29,7 +29,7 @@ class JobSeekerService
         $query = UserProfile::query()
             ->approved()
             ->with([
-                'user.documents',
+                'user.documents.user.candidateProfile',
                 'genderRelation',
                 'currentCountry',
                 'profession',
@@ -236,7 +236,7 @@ class JobSeekerService
                   ->orWhere('user_id', $id);
             })
             ->with([
-                'user.documents',
+                'user.documents.user.candidateProfile',
                 'user.video',
                 'genderRelation',
                 'currentCountry',
@@ -313,7 +313,7 @@ class JobSeekerService
                 'candidateProfile.targetCountries',
                 'candidateProfile.experienceLevel',
                 'candidateProfile.qualificationRelation',
-                'documents',
+                'documents.user.candidateProfile',
             ])
             ->latest('bookmarks.created_at')
             ->paginate($perPage);
