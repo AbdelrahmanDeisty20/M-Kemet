@@ -10,6 +10,7 @@ use App\Models\Video;
 use App\Services\NotificationService;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Textarea;
@@ -230,6 +231,17 @@ class ViewUserProfile extends ViewRecord
                             ->send();
 
                         $this->redirect(UserProfileResource::getUrl('view', ['record' => $profile->id]));
+                    }),
+                DeleteAction::make()
+                    ->label(fn () => __('admin.delete_candidate_action'))
+                    ->modalHeading(fn () => __('admin.delete_candidate_heading'))
+                    ->modalDescription(fn () => __('admin.delete_candidate_desc'))
+                    ->successNotificationTitle(fn () => __('admin.candidate_deleted_success'))
+                    ->successRedirectUrl(fn () => UserProfileResource::getUrl('index'))
+                    ->using(function (UserProfile $record): bool {
+                        UserProfileResource::deleteCandidateCompletely($record);
+
+                        return true;
                     }),
             ])
                 ->label(fn () => __('admin.more_actions'))

@@ -319,4 +319,13 @@ return [
     'more_actions'           => 'خيارات إضافية',
     'update_status_action'   => 'تحديث الحالة',
     'reject_general_reason'  => 'سبب الرفض العام للملف (مطلوب)',
+
+    // Candidate Tabs & Full Deletion
+    'tab_all'                     => 'الكل',
+    'delete_candidate_action'     => 'حذف الباحث',
+    'delete_candidate_heading'    => 'حذف الباحث وجميع بياناته نهائياً',
+    'delete_candidate_desc'       => 'سيتم حذف حساب الباحث بالكامل، ملفه الشخصي، جميع مستنداته، الفيديو التعريفي، وطلبات التواصل الخاصة به نهائياً ولا يمكن التراجع عن ذلك.',
+    'delete_candidate_bulk_heading'=> 'حذف الباحثين المحددين وجميع بياناتهم',
+    'delete_candidate_bulk_desc'  => 'سيتم حذف حسابات الباحثين المحددين مع ملفاتهم ومستنداتهم وفيديوهاتهم وطلبات التواصل نهائياً.',
+    'candidate_deleted_success'   => 'تم حذف الباحث وجميع بياناته وملفاته بنجاح',
 ];

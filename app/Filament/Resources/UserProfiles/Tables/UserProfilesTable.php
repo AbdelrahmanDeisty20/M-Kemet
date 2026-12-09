@@ -2,7 +2,10 @@
 
 namespace App\Filament\Resources\UserProfiles\Tables;
 
+use App\Filament\Resources\UserProfiles\UserProfileResource;
+use App\Models\UserProfile;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -12,6 +15,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class UserProfilesTable
 {
@@ -112,10 +116,28 @@ class UserProfilesTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                DeleteAction::make()
+                    ->label(fn () => __('admin.delete_candidate_action'))
+                    ->modalHeading(fn () => __('admin.delete_candidate_heading'))
+                    ->modalDescription(fn () => __('admin.delete_candidate_desc'))
+                    ->successNotificationTitle(fn () => __('admin.candidate_deleted_success'))
+                    ->using(function (UserProfile $record): bool {
+                        UserProfileResource::deleteCandidateCompletely($record);
+
+                        return true;
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->modalHeading(fn () => __('admin.delete_candidate_bulk_heading'))
+                        ->modalDescription(fn () => __('admin.delete_candidate_bulk_desc'))
+                        ->successNotificationTitle(fn () => __('admin.candidate_deleted_success'))
+                        ->fetchSelectedRecords()
+                        ->action(function (Collection $records, DeleteBulkAction $action): void {
+                            $records->each(fn (UserProfile $record) => UserProfileResource::deleteCandidateCompletely($record));
+                            $action->success();
+                        }),
                 ]),
             ]);
     }

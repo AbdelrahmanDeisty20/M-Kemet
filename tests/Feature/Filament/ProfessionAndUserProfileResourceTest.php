@@ -11,14 +11,22 @@ use App\Filament\Resources\UserProfiles\Pages\EditUserProfile;
 use App\Filament\Resources\UserProfiles\Pages\ListUserProfiles;
 use App\Filament\Resources\UserProfiles\Pages\ViewUserProfile;
 use App\Filament\Widgets\LatestCandidatesWidget;
+use App\Models\Application;
+use App\Models\AppNotification;
+use App\Models\Bookmark;
+use App\Models\Company;
 use App\Models\Country;
+use App\Models\Document;
 use App\Models\ExperienceLevel;
 use App\Models\Gender;
 use App\Models\Profession;
 use App\Models\Qualification;
 use App\Models\User;
 use App\Models\UserProfile;
+use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -211,5 +219,82 @@ class ProfessionAndUserProfileResourceTest extends TestCase
             'title_en' => 'Civil Engineer',
             'category' => 'الهندسة',
         ]);
+    }
+
+    public function test_user_profiles_list_has_status_tabs_and_full_candidate_deletion(): void
+    {
+        Storage::fake('public');
+        Storage::fake('private');
+
+        $profession = Profession::create(['title_ar' => 'سباك', 'title_en' => 'Plumber', 'category' => 'Crafts']);
+        $country = Country::create(['name_ar' => 'مصر', 'name_en' => 'Egypt', 'code' => 'EG']);
+        $company = Company::create(['company_name' => 'شركة البناء', 'profession_id' => $profession->id, 'country_id' => $country->id]);
+
+        $approvedUser = User::create([
+            'name' => 'سعيد المعتمد', 'email' => 'approved_tab@test.com', 'phone' => '+201077777771',
+            'user_type' => 'candidate', 'status' => 'active', 'password' => bcrypt('password'),
+        ]);
+        $approvedProfile = UserProfile::create(['user_id' => $approvedUser->id, 'profession_id' => $profession->id, 'status' => 'approved']);
+
+        $pendingUser = User::create([
+            'name' => 'يوسف المنتظر', 'email' => 'pending_tab@test.com', 'phone' => '+201077777772',
+            'user_type' => 'candidate', 'status' => 'active', 'password' => bcrypt('password'),
+        ]);
+        $pendingProfile = UserProfile::create(['user_id' => $pendingUser->id, 'profession_id' => $profession->id, 'status' => 'pending']);
+
+        $rejectedUser = User::create([
+            'name' => 'تامر المرفوض', 'email' => 'rejected_tab@test.com', 'phone' => '+201077777773',
+            'user_type' => 'candidate', 'status' => 'active', 'password' => bcrypt('password'),
+        ]);
+        $rejectedProfile = UserProfile::create(['user_id' => $rejectedUser->id, 'profession_id' => $profession->id, 'status' => 'rejected', 'rejection_reason' => 'Incomplete']);
+
+        $docPath = UploadedFile::fake()->image('id.jpg')->store('documents/national_ids', 'private');
+        $doc = Document::create([
+            'user_id' => $rejectedUser->id, 'document_type' => 'national_id', 'file_path' => $docPath, 'disk' => 'private', 'is_approved' => false,
+        ]);
+
+        $videoPath = UploadedFile::fake()->create('intro.mp4', 100, 'video/mp4')->store('videos', 'public');
+        $video = Video::create([
+            'user_id' => $rejectedUser->id, 'video_path' => $videoPath, 'status' => 'pending',
+        ]);
+
+        $application = Application::create([
+            'company_id' => $company->id, 'candidate_profile_id' => $rejectedProfile->id, 'status' => 'pending',
+        ]);
+
+        $notification = AppNotification::create([
+            'user_id' => $rejectedUser->id, 'title_ar' => 'تنبيه', 'title_en' => 'Alert', 'message_ar' => 'نص', 'message_en' => 'Text', 'type' => 'general',
+        ]);
+
+        $bookmark = Bookmark::create(['user_id' => $this->admin->id, 'candidate_id' => $rejectedUser->id]);
+
+        // Status Tabs filtering
+        Livewire::test(ListUserProfiles::class)
+            ->assertCanSeeTableRecords([$approvedProfile, $pendingProfile, $rejectedProfile])
+            ->set('activeTab', 'approved')
+            ->assertCanSeeTableRecords([$approvedProfile])
+            ->assertCanNotSeeTableRecords([$pendingProfile, $rejectedProfile])
+            ->set('activeTab', 'pending')
+            ->assertCanSeeTableRecords([$pendingProfile])
+            ->assertCanNotSeeTableRecords([$approvedProfile, $rejectedProfile])
+            ->set('activeTab', 'rejected')
+            ->assertCanSeeTableRecords([$rejectedProfile])
+            ->assertCanNotSeeTableRecords([$approvedProfile, $pendingProfile]);
+
+        // Delete row action next to Edit deletes candidate, user account, docs, video, applications, notifications, and bookmarks
+        Livewire::test(ListUserProfiles::class)
+            ->callTableAction('delete', $rejectedProfile)
+            ->assertHasNoTableActionErrors();
+
+        $this->assertDatabaseMissing('user_profiles', ['id' => $rejectedProfile->id]);
+        $this->assertDatabaseMissing('users', ['id' => $rejectedUser->id]);
+        $this->assertDatabaseMissing('documents', ['id' => $doc->id]);
+        $this->assertDatabaseMissing('videos', ['id' => $video->id]);
+        $this->assertDatabaseMissing('applications', ['id' => $application->id]);
+        $this->assertDatabaseMissing('app_notifications', ['id' => $notification->id]);
+        $this->assertDatabaseMissing('bookmarks', ['id' => $bookmark->id]);
+
+        Storage::disk('private')->assertMissing($docPath);
+        Storage::disk('public')->assertMissing($videoPath);
     }
 }

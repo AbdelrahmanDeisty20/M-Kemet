@@ -319,4 +319,13 @@ return [
     'more_actions'           => 'More Options',
     'update_status_action'   => 'Update Status',
     'reject_general_reason'  => 'Overall Profile Rejection Reason (Required)',
+
+    // Candidate Tabs & Full Deletion
+    'tab_all'                     => 'All',
+    'delete_candidate_action'     => 'Delete Candidate',
+    'delete_candidate_heading'    => 'Permanently Delete Candidate & All Data',
+    'delete_candidate_desc'       => 'This will permanently delete the candidate account, profile, uploaded documents, intro video, and contact requests. This action cannot be undone.',
+    'delete_candidate_bulk_heading'=> 'Delete Selected Candidates & All Data',
+    'delete_candidate_bulk_desc'  => 'Selected candidate accounts, profiles, documents, videos, and contact requests will be permanently deleted.',
+    'candidate_deleted_success'   => 'Candidate and all associated data deleted successfully.',
 ];

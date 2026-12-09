@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\UserProfiles;
 
+use App\Filament\Resources\Documents\DocumentResource;
 use App\Filament\Resources\UserProfiles\Pages\CreateUserProfile;
 use App\Filament\Resources\UserProfiles\Pages\EditUserProfile;
 use App\Filament\Resources\UserProfiles\Pages\ListUserProfiles;
@@ -9,12 +10,18 @@ use App\Filament\Resources\UserProfiles\Pages\ViewUserProfile;
 use App\Filament\Resources\UserProfiles\Schemas\UserProfileForm;
 use App\Filament\Resources\UserProfiles\Schemas\UserProfileInfolist;
 use App\Filament\Resources\UserProfiles\Tables\UserProfilesTable;
+use App\Models\AppNotification;
+use App\Models\Bookmark;
+use App\Models\Otp;
+use App\Models\RefreshToken;
+use App\Models\UserFcmToken;
 use App\Models\UserProfile;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\DB;
 
 class UserProfileResource extends Resource
 {
@@ -76,5 +83,52 @@ class UserProfileResource extends Resource
             'view' => ViewUserProfile::route('/{record}'),
             'edit' => EditUserProfile::route('/{record}/edit'),
         ];
+    }
+
+    /**
+     * Delete a candidate profile along with all associated files, applications, notifications, and account records.
+     */
+    public static function deleteCandidateCompletely(UserProfile $profile): void
+    {
+        DB::transaction(function () use ($profile): void {
+            $profile->loadMissing(['user.documents', 'user.video', 'documents', 'video', 'applications']);
+            $user = $profile->user;
+
+            $documents = $user?->documents ?? $profile->documents;
+            foreach ($documents as $doc) {
+                DocumentResource::deleteSingleDocument($doc);
+            }
+
+            $video = $user?->video ?? $profile->video;
+            if ($video) {
+                DocumentResource::deleteSingleVideo($video);
+            }
+
+            $profile->targetCountries()->detach();
+            $profile->professions()->detach();
+
+            foreach ($profile->applications as $application) {
+                $application->statusHistory()->delete();
+                $application->delete();
+            }
+
+            $profile->delete();
+
+            if ($user && $user->user_type !== 'admin' && !$user->company()->exists()) {
+                Bookmark::where('user_id', $user->id)
+                    ->orWhere('candidate_id', $user->id)
+                    ->delete();
+                AppNotification::where('user_id', $user->id)->delete();
+                $user->notifications()->delete();
+                $user->tokens()->delete();
+                RefreshToken::where('user_id', $user->id)->delete();
+                Otp::where('user_id', $user->id)->delete();
+                UserFcmToken::where('user_id', $user->id)->delete();
+                $user->countries()->detach();
+                $user->roles()->detach();
+                $user->permissions()->detach();
+                $user->delete();
+            }
+        });
     }
 }
