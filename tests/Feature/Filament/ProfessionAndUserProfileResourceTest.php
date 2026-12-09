@@ -141,18 +141,15 @@ class ProfessionAndUserProfileResourceTest extends TestCase
             'is_active' => true,
         ]);
 
-        $candidate = User::create([
-            'name' => 'سارة محمود',
-            'email' => 'sara@example.com',
-            'phone' => '+201000000003',
-            'user_type' => 'candidate',
-            'status' => 'active',
-            'password' => bcrypt('password'),
-        ]);
+        $country = Country::create(['name_ar' => 'مصر', 'name_en' => 'Egypt', 'code' => 'EG']);
 
         Livewire::test(CreateUserProfile::class)
             ->fillForm([
-                'user_id' => $candidate->id,
+                'user_name' => 'سارة محمود',
+                'user_phone' => '+201000000003',
+                'user_email' => 'sara@example.com',
+                'user_password' => 'secret123',
+                'current_country_id' => $country->id,
                 'profession_id' => $profession->id,
                 'experience_years' => 5,
                 'willing_to_travel' => true,
@@ -161,12 +158,35 @@ class ProfessionAndUserProfileResourceTest extends TestCase
             ->call('create')
             ->assertHasNoFormErrors();
 
+        $createdUser = User::where('phone', '+201000000003')->first();
+        $this->assertNotNull($createdUser);
+        $this->assertSame('سارة محمود', $createdUser->name);
+        $this->assertSame('sara@example.com', $createdUser->email);
+        $this->assertSame('candidate', $createdUser->user_type);
+        $this->assertSame('active', $createdUser->status);
+        $this->assertSame($country->id, $createdUser->country_id);
+
         $this->assertDatabaseHas('user_profiles', [
-            'user_id' => $candidate->id,
+            'user_id' => $createdUser->id,
             'profession_id' => $profession->id,
             'experience_years' => 5,
             'status' => 'approved',
         ]);
+
+        $createdProfile = UserProfile::where('user_id', $createdUser->id)->firstOrFail();
+
+        Livewire::test(EditUserProfile::class, ['record' => $createdProfile->getRouteKey()])
+            ->fillForm([
+                'user_name' => 'سارة محمود المعدل',
+                'user_phone' => '+201000000099',
+                'experience_years' => 6,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('سارة محمود المعدل', $createdUser->fresh()->name);
+        $this->assertSame('+201000000099', $createdUser->fresh()->phone);
+        $this->assertSame(6, (int) $createdProfile->fresh()->experience_years);
     }
 
     public function test_profession_filament_pages_and_crud_work_with_title_ar_and_title_en(): void

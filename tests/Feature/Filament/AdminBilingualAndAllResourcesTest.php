@@ -440,20 +440,18 @@ class AdminBilingualAndAllResourcesTest extends TestCase
             ->assertOk()
             ->assertSee('تم قبوله');
 
-        // Candidate edits profile data -> returns to pending and brings decision buttons back
-        $candidateToken = $candidateUser->createToken('candidate-edit')->plainTextToken;
-        \Illuminate\Support\Facades\Auth::guard('web')->logout();
-        $this->flushSession();
-        \Illuminate\Support\Facades\Auth::forgetGuards();
-
-        $this->withToken($candidateToken)
-            ->putJson('/api/candidate/update-document', [
+        // Candidate edits profile data via API -> returns to pending and brings decision buttons back
+        \Laravel\Sanctum\Sanctum::actingAs($candidateUser);
+        $this->putJson('/api/candidate/update-document', [
                 'experience_years' => 6,
             ])
             ->assertOk();
-        $this->withoutToken();
-        \Illuminate\Support\Facades\Auth::forgetGuards();
+        $this->app->forgetScopedInstances();
         $this->actingAs($this->admin);
+        $this->get("/admin/user-profiles/{$profile->id}")
+            ->assertOk()
+            ->assertDontSee('تم قبوله')
+            ->assertSee('اعتماد الملف');
 
         $this->assertEquals('pending', $profile->fresh()->status);
 
@@ -487,22 +485,21 @@ class AdminBilingualAndAllResourcesTest extends TestCase
             ->assertOk()
             ->assertSee('تم الرفض');
 
-        // Candidate uploads updated document -> removes "تم الرفض" and restores Approve/Reject buttons
+        // Candidate uploads updated document via API -> removes "تم الرفض" and restores Approve/Reject buttons
         \Illuminate\Support\Facades\Storage::fake('public');
         \Illuminate\Support\Facades\Storage::fake('private');
-        \Illuminate\Support\Facades\Auth::guard('web')->logout();
-        $this->flushSession();
-        \Illuminate\Support\Facades\Auth::forgetGuards();
-
-        $this->withToken($candidateToken)
-            ->postJson('/api/candidate/documents', [
+        \Laravel\Sanctum\Sanctum::actingAs($candidateUser);
+        $this->postJson('/api/candidate/documents', [
                 'document_type' => 'cv',
                 'file'          => \Illuminate\Http\UploadedFile::fake()->create('updated_cv.pdf', 50, 'application/pdf'),
             ])
             ->assertOk();
-        $this->withoutToken();
-        \Illuminate\Support\Facades\Auth::forgetGuards();
+        $this->app->forgetScopedInstances();
         $this->actingAs($this->admin);
+        $this->get("/admin/user-profiles/{$profile->id}")
+            ->assertOk()
+            ->assertDontSee('تم الرفض')
+            ->assertSee('اعتماد الملف');
 
         $this->assertEquals('pending', $profile->fresh()->status);
         $this->assertNull($profile->fresh()->rejection_reason);

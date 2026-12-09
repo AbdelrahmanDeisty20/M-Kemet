@@ -31,7 +31,17 @@ class UserProfileResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $recordTitleAttribute = 'qualification';
+    protected static ?string $recordTitleAttribute = 'id';
+
+    public static function getRecordTitle(?object $record): string | \Illuminate\Contracts\Support\Htmlable | null
+    {
+        if (! $record instanceof UserProfile) {
+            return parent::getRecordTitle($record);
+        }
+
+        return $record->user?->name
+            ?: ($record->user?->phone ?: __('admin.profile_fallback', ['id' => $record->id]));
+    }
 
     public static function getNavigationGroup(): ?string
     {

@@ -334,4 +334,6 @@ return [
     'status_rejected_badge'       => 'Rejected',
     'reopen_review_action'        => 'Reopen for Review',
     'reopen_review_success'       => 'Profile moved back to pending review.',
+    'password_candidate_create_helper' => 'Optional: auto-generated if left blank',
+    'password_edit_helper'        => 'Leave blank to keep the current password',
 ];

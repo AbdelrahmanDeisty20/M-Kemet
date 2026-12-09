@@ -334,4 +334,6 @@ return [
     'status_rejected_badge'       => 'تم الرفض',
     'reopen_review_action'        => 'إعادة للمراجعة',
     'reopen_review_success'       => 'تمت إعادة الملف لحالة قيد المراجعة.',
+    'password_candidate_create_helper' => 'اختياري: إذا تُرك فارغاً يتم إنشاء كلمة مرور تلقائياً',
+    'password_edit_helper'        => 'اتركه فارغاً للإبقاء على كلمة المرور الحالية',
 ];

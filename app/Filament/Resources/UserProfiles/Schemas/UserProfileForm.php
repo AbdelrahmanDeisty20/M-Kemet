@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\UserProfiles\Schemas;
 
+use App\Models\UserProfile;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -11,6 +12,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\Rule;
 
 class UserProfileForm
 {
@@ -19,17 +21,39 @@ class UserProfileForm
         return $schema
             ->components([
                 Section::make(fn () => __('admin.sec_user_info'))
+                    ->description(fn () => __('admin.sec_user_info_desc'))
                     ->icon('heroicon-o-user')
                     ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
                     ->columnSpanFull()
                     ->schema([
-                        Select::make('user_id')
-                            ->label(fn () => __('admin.job_seeker'))
-                            ->relationship('user', 'name', modifyQueryUsing: fn ($query) => $query->select(['id', 'name', 'phone', 'email']))
-                            ->getOptionLabelFromRecordUsing(fn ($record) => $record->name ?: ($record->phone ?: ($record->email ?: __('admin.user_fallback', ['id' => $record->id]))))
-                            ->searchable(['name', 'phone', 'email'])
-                            ->preload()
-                            ->required(),
+                        TextInput::make('user_name')
+                            ->label(fn () => __('admin.full_name'))
+                            ->required()
+                            ->maxLength(255),
+                        TextInput::make('user_phone')
+                            ->label(fn () => __('admin.phone'))
+                            ->tel()
+                            ->required()
+                            ->extraAttributes(['dir' => 'ltr'])
+                            ->rule(fn (?UserProfile $record) => Rule::unique('users', 'phone')->ignore($record?->user_id))
+                            ->maxLength(20),
+                        TextInput::make('user_email')
+                            ->label(fn () => __('admin.email'))
+                            ->email()
+                            ->nullable()
+                            ->extraAttributes(['dir' => 'ltr'])
+                            ->rule(fn (?UserProfile $record) => Rule::unique('users', 'email')->ignore($record?->user_id))
+                            ->maxLength(255),
+                        TextInput::make('user_password')
+                            ->label(fn () => __('admin.password'))
+                            ->password()
+                            ->revealable()
+                            ->nullable()
+                            ->minLength(6)
+                            ->maxLength(255)
+                            ->helperText(fn (string $operation): string => $operation === 'create'
+                                ? __('admin.password_candidate_create_helper')
+                                : __('admin.password_edit_helper')),
                         DatePicker::make('birth_date')
                             ->label(fn () => __('admin.birth_date')),
                         Select::make('gender_id')
@@ -46,6 +70,7 @@ class UserProfileForm
                     ]),
 
                 Section::make(fn () => __('admin.sec_professional_info'))
+                    ->description(fn () => __('admin.sec_professional_info_desc'))
                     ->icon('heroicon-o-briefcase')
                     ->columns(['default' => 1, 'sm' => 2, 'lg' => 3])
                     ->columnSpanFull()
@@ -104,6 +129,7 @@ class UserProfileForm
                     ]),
 
                 Section::make(fn () => __('admin.sec_profile_status'))
+                    ->description(fn () => __('admin.sec_profile_status_desc'))
                     ->icon('heroicon-o-document-text')
                     ->columns(['default' => 1, 'sm' => 2])
                     ->columnSpanFull()
