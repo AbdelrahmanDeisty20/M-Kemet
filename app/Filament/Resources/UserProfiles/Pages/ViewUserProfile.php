@@ -31,6 +31,24 @@ class ViewUserProfile extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('status_approved_badge')
+                ->label(fn () => __('admin.status_accepted_badge'))
+                ->icon('heroicon-m-check-circle')
+                ->color('success')
+                ->outlined()
+                ->disabled()
+                ->extraAttributes(['class' => 'mk-decision-pill mk-decision-approved'])
+                ->visible(fn () => $this->getRecord()?->status === 'approved'),
+
+            Action::make('status_rejected_badge')
+                ->label(fn () => __('admin.status_rejected_badge'))
+                ->icon('heroicon-m-x-circle')
+                ->color('danger')
+                ->outlined()
+                ->disabled()
+                ->extraAttributes(['class' => 'mk-decision-pill mk-decision-rejected'])
+                ->visible(fn () => $this->getRecord()?->status === 'rejected'),
+
             Action::make('approve_all')
                 ->label(fn () => __('admin.approve_profile_action'))
                 ->icon('heroicon-m-check')
@@ -38,7 +56,7 @@ class ViewUserProfile extends ViewRecord
                 ->requiresConfirmation()
                 ->modalHeading(fn () => __('admin.approve_all_heading'))
                 ->modalDescription(fn () => __('admin.approve_all_desc'))
-                ->visible(fn () => filled($this->getRecord()?->user_id))
+                ->visible(fn () => filled($this->getRecord()?->user_id) && !in_array($this->getRecord()?->status, ['approved', 'rejected'], true))
                 ->action(function (): void {
                     /** @var UserProfile $profile */
                     $profile = $this->getRecord();
@@ -93,7 +111,7 @@ class ViewUserProfile extends ViewRecord
                 ->outlined()
                 ->modalHeading(fn () => __('admin.reject_partial_heading'))
                 ->modalDescription(fn () => __('admin.reject_partial_desc'))
-                ->visible(fn () => filled($this->getRecord()?->user_id))
+                ->visible(fn () => filled($this->getRecord()?->user_id) && !in_array($this->getRecord()?->status, ['approved', 'rejected'], true))
                 ->schema(function (): array {
                     /** @var UserProfile $profile */
                     $profile = $this->getRecord();
@@ -209,6 +227,27 @@ class ViewUserProfile extends ViewRecord
                 ->outlined(),
 
             ActionGroup::make([
+                Action::make('reopen_review')
+                    ->label(fn () => __('admin.reopen_review_action'))
+                    ->icon('heroicon-m-arrow-uturn-left')
+                    ->color('gray')
+                    ->requiresConfirmation()
+                    ->visible(fn () => in_array($this->getRecord()?->status, ['approved', 'rejected'], true))
+                    ->action(function (): void {
+                        /** @var UserProfile $profile */
+                        $profile = $this->getRecord();
+                        UserProfile::withoutEvents(fn () => $profile->update([
+                            'status'           => 'pending',
+                            'rejection_reason' => null,
+                        ]));
+
+                        Notification::make()
+                            ->title(__('admin.reopen_review_success'))
+                            ->success()
+                            ->send();
+
+                        $this->redirect(UserProfileResource::getUrl('view', ['record' => $profile->id]));
+                    }),
                 Action::make('delete_documents')
                     ->label(fn () => __('admin.delete_all_documents'))
                     ->icon('heroicon-m-trash')

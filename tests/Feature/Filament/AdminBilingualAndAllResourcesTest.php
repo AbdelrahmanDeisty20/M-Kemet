@@ -416,8 +416,12 @@ class AdminBilingualAndAllResourcesTest extends TestCase
             ->assertSee('Gulf Builders')
             ->assertSee($application->code);
 
-        // Approve All action from ViewUserProfile
+        // Pending state: Approve & Reject decision buttons are visible; status badges are hidden
         Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->assertActionVisible('approve_all')
+            ->assertActionVisible('reject_partial')
+            ->assertActionHidden('status_approved_badge')
+            ->assertActionHidden('status_rejected_badge')
             ->callAction('approve_all')
             ->assertRedirect();
 
@@ -425,8 +429,38 @@ class AdminBilingualAndAllResourcesTest extends TestCase
         $this->assertTrue((bool) $doc->fresh()->is_approved);
         $this->assertEquals('approved', $video->fresh()->status);
 
-        // Reject Partial action from ViewUserProfile
+        // Approved state: shows "تم قبوله" and hides Approve/Reject buttons
         Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->assertActionVisible('status_approved_badge')
+            ->assertActionHidden('status_rejected_badge')
+            ->assertActionHidden('approve_all')
+            ->assertActionHidden('reject_partial');
+
+        $this->get("/admin/user-profiles/{$profile->id}")
+            ->assertOk()
+            ->assertSee('تم قبوله');
+
+        // Candidate edits profile data -> returns to pending and brings decision buttons back
+        $candidateToken = $candidateUser->createToken('candidate-edit')->plainTextToken;
+        \Illuminate\Support\Facades\Auth::guard('web')->logout();
+        $this->flushSession();
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+
+        $this->withToken($candidateToken)
+            ->putJson('/api/candidate/update-document', [
+                'experience_years' => 6,
+            ])
+            ->assertOk();
+        $this->withoutToken();
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+        $this->actingAs($this->admin);
+
+        $this->assertEquals('pending', $profile->fresh()->status);
+
+        // Reject Partial action from ViewUserProfile while pending
+        Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->assertActionVisible('approve_all')
+            ->assertActionVisible('reject_partial')
             ->callAction('reject_partial', data: [
                 "reject_doc_{$doc->id}" => true,
                 "reason_doc_{$doc->id}" => 'CV blurry',
@@ -441,6 +475,42 @@ class AdminBilingualAndAllResourcesTest extends TestCase
         $this->assertEquals('CV blurry', $doc->fresh()->rejection_reason);
         $this->assertEquals('rejected', $video->fresh()->status);
         $this->assertEquals('Low audio', $video->fresh()->rejection_reason);
+
+        // Rejected state: shows "تم الرفض" and hides Approve/Reject buttons
+        Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->assertActionVisible('status_rejected_badge')
+            ->assertActionHidden('status_approved_badge')
+            ->assertActionHidden('approve_all')
+            ->assertActionHidden('reject_partial');
+
+        $this->get("/admin/user-profiles/{$profile->id}")
+            ->assertOk()
+            ->assertSee('تم الرفض');
+
+        // Candidate uploads updated document -> removes "تم الرفض" and restores Approve/Reject buttons
+        \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Support\Facades\Storage::fake('private');
+        \Illuminate\Support\Facades\Auth::guard('web')->logout();
+        $this->flushSession();
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+
+        $this->withToken($candidateToken)
+            ->postJson('/api/candidate/documents', [
+                'document_type' => 'cv',
+                'file'          => \Illuminate\Http\UploadedFile::fake()->create('updated_cv.pdf', 50, 'application/pdf'),
+            ])
+            ->assertOk();
+        $this->withoutToken();
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+        $this->actingAs($this->admin);
+
+        $this->assertEquals('pending', $profile->fresh()->status);
+        $this->assertNull($profile->fresh()->rejection_reason);
+
+        Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->assertActionHidden('status_rejected_badge')
+            ->assertActionVisible('approve_all')
+            ->assertActionVisible('reject_partial');
 
         // Change Application status inside Candidate's ApplicationsRelationManager
         Livewire::test(\App\Filament\Resources\UserProfiles\RelationManagers\ApplicationsRelationManager::class, [

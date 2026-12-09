@@ -130,6 +130,25 @@ html:not(.dark) .fi-tabs-item.fi-active {
     font-weight: 600 !important;
 }
 
+/* Crisp non-muted header decision status pills */
+.mk-decision-pill[disabled] {
+    opacity: 1 !important;
+    cursor: default !important;
+    pointer-events: none !important;
+}
+
+html:not(.dark) .mk-decision-approved[disabled] {
+    background-color: #ecfdf5 !important;
+    border-color: #a7f3d0 !important;
+    color: #047857 !important;
+}
+
+html:not(.dark) .mk-decision-rejected[disabled] {
+    background-color: #fff1f2 !important;
+    border-color: #fecdd3 !important;
+    color: #be123c !important;
+}
+
 /* Red badge specifically crisp for unread notifications (sidebar & topbar bell) */
 .fi-topbar-database-notifications-btn .fi-badge,
 .fi-sidebar-item-badge-ctn .fi-badge {

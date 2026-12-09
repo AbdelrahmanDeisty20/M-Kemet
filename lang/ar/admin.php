@@ -328,4 +328,10 @@ return [
     'delete_candidate_bulk_heading'=> 'حذف الباحثين المحددين وجميع بياناتهم',
     'delete_candidate_bulk_desc'  => 'سيتم حذف حسابات الباحثين المحددين مع ملفاتهم ومستنداتهم وفيديوهاتهم وطلبات التواصل نهائياً.',
     'candidate_deleted_success'   => 'تم حذف الباحث وجميع بياناته وملفاته بنجاح',
+
+    // Candidate Decision Status Badges
+    'status_accepted_badge'       => 'تم قبوله',
+    'status_rejected_badge'       => 'تم الرفض',
+    'reopen_review_action'        => 'إعادة للمراجعة',
+    'reopen_review_success'       => 'تمت إعادة الملف لحالة قيد المراجعة.',
 ];

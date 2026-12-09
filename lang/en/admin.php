@@ -328,4 +328,10 @@ return [
     'delete_candidate_bulk_heading'=> 'Delete Selected Candidates & All Data',
     'delete_candidate_bulk_desc'  => 'Selected candidate accounts, profiles, documents, videos, and contact requests will be permanently deleted.',
     'candidate_deleted_success'   => 'Candidate and all associated data deleted successfully.',
+
+    // Candidate Decision Status Badges
+    'status_accepted_badge'       => 'Approved',
+    'status_rejected_badge'       => 'Rejected',
+    'reopen_review_action'        => 'Reopen for Review',
+    'reopen_review_success'       => 'Profile moved back to pending review.',
 ];
