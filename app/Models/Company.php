@@ -11,13 +11,20 @@ class Company extends Model
     protected $fillable = [
         'user_id',
         'company_name',
-        'commercial_register_number',
         'industry',
+        'profession_id',
+        'salary',
+        'age',
         'country_id',
         'city',
         'address',
         'status',
         'rejection_reason',
+    ];
+
+    protected $casts = [
+        'salary' => 'decimal:2',
+        'age'    => 'string',
     ];
 
     protected $attributes = [
@@ -32,6 +39,11 @@ class Company extends Model
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
+    }
+
+    public function profession(): BelongsTo
+    {
+        return $this->belongsTo(Profession::class, 'profession_id');
     }
 
     public function documents(): HasMany

@@ -15,6 +15,7 @@ return [
     'experienceLevelsFetchedSuccessfully' => 'تم جلب مستويات الخبرة بنجاح',
     'qualificationsFetchedSuccessfully'   => 'تم جلب المؤهلات الدراسية بنجاح',
     'termsFetchedSuccessfully'            => 'تم جلب الشروط والأحكام بنجاح',
+    'companiesFetchedSuccessfully'        => 'تم جلب الشركات بنجاح',
 
     // Authentication Messages
     'accountCreatedSuccessfully'     => 'تم إنشاء الحساب بنجاح.',

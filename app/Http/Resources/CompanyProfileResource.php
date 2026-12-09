@@ -15,15 +15,19 @@ class CompanyProfileResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'                         => $this->id,
-            'user_id'                    => $this->user_id,
-            'company_name'               => $this->company_name,
-            'commercial_register_number' => $this->commercial_register_number,
-            'industry'                   => $this->industry,
-            'country'                    => new CountryResource($this->whenLoaded('country')),
-            'city'                       => $this->city,
-            'address'                    => $this->address,
-            'status'                     => $this->status,
+            'id'            => $this->id,
+            'user_id'       => $this->user_id,
+            'company_name'  => $this->company_name,
+            'industry'      => $this->industry,
+            'profession_id' => $this->profession_id,
+            'profession'    => new ProfessionResource($this->whenLoaded('profession')),
+            'salary'        => $this->salary,
+            'age'           => $this->age,
+            'country_id'    => $this->country_id,
+            'country'       => new CountryResource($this->whenLoaded('country')),
+            'city'          => $this->city,
+            'address'       => $this->address,
+            'status'        => $this->status,
         ];
     }
 }

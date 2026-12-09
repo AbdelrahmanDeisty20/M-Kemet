@@ -15,7 +15,15 @@ class CompanyInfoResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'name'=> $this->company_name,
+            'id'            => $this->id,
+            'name'          => $this->company_name,
+            'industry'      => $this->industry,
+            'profession_id' => $this->profession_id,
+            'profession'    => new ProfessionResource($this->whenLoaded('profession')),
+            'salary'        => $this->salary,
+            'age'           => $this->age,
+            'country_id'    => $this->country_id,
+            'country'       => new CountryResource($this->whenLoaded('country')),
         ];
     }
 }

@@ -24,18 +24,29 @@ class CompaniesTable
                             ->orWhereHas('user', fn ($q) => $q->where('name', 'like', "%{$search}%"));
                     })
                     ->sortable(),
+                TextColumn::make('profession.title_ar')
+                    ->label('المهنة')
+                    ->badge()
+                    ->color('info')
+                    ->placeholder('-')
+                    ->searchable(),
+                TextColumn::make('salary')
+                    ->label('الراتب')
+                    ->numeric()
+                    ->sortable()
+                    ->placeholder('-'),
+                TextColumn::make('age')
+                    ->label('السن')
+                    ->searchable()
+                    ->placeholder('-'),
+                TextColumn::make('country.name_ar')
+                    ->label('الدولة')
+                    ->placeholder('-')
+                    ->searchable(),
                 TextColumn::make('user.phone')
                     ->label('رقم الهاتف')
+                    ->placeholder('-')
                     ->searchable(),
-                TextColumn::make('status')
-                    ->label('حالة الشركة')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'approved' => 'success',
-                        'pending'  => 'warning',
-                        'rejected' => 'danger',
-                        default    => 'gray',
-                    }),
                 TextColumn::make('created_at')
                     ->label('تاريخ التسجيل')
                     ->dateTime('Y-m-d')
@@ -43,13 +54,12 @@ class CompaniesTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('status')
-                    ->label('الحالة')
-                    ->options([
-                        'approved' => 'معتمدة',
-                        'pending'  => 'قيد المراجعة',
-                        'rejected' => 'مرفوضة',
-                    ]),
+                SelectFilter::make('profession_id')
+                    ->label('المهنة')
+                    ->relationship('profession', 'title_ar'),
+                SelectFilter::make('country_id')
+                    ->label('الدولة')
+                    ->relationship('country', 'name_ar'),
             ])
             ->recordActions([
                 ViewAction::make(),

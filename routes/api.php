@@ -3,6 +3,7 @@
 use App\Http\Controllers\API\Auth\AuthController;
 use App\Http\Controllers\API\Auth\PasswordResetController;
 use App\Http\Controllers\API\Candidate\CandidateProfileController;
+use App\Http\Controllers\API\CompanyController;
 use App\Http\Controllers\API\CountryController;
 use App\Http\Controllers\API\DocumentController;
 use App\Http\Controllers\API\ExperienceLevelController;
@@ -36,6 +37,9 @@ Route::middleware([SetLocale::class])->group(function () {
 
     Route::get('/terms', [TermController::class, 'index']);
     Route::get('/terms/{id}', [TermController::class, 'show']);
+
+    Route::get('/companies', [CompanyController::class, 'index']);
+    Route::get('/companies/{id}', [CompanyController::class, 'show']);
 
     Route::get('/job-seekers', [JobSeekerController::class, 'index']);
     Route::get('/job-seekers/search', [JobSeekerController::class, 'search']);

@@ -15,7 +15,7 @@ class UserResource extends JsonResource
     public function toArray(Request $request): array
     {
         if ($this->user_type === 'company') {
-            return (new CompanyRegisterResource($this->loadMissing('company')))->toArray($request);
+            return (new CompanyRegisterResource($this->loadMissing(['company.profession', 'company.country'])))->toArray($request);
         }
 
         return (new CandidateRegisterResource($this->loadMissing(['country', 'candidateProfile.genderRelation'])))->toArray($request);

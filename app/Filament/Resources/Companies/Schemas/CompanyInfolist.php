@@ -19,13 +19,25 @@ class CompanyInfolist
                         TextEntry::make('company_name')
                             ->label('اسم الشركة')
                             ->placeholder('-'),
-                        TextEntry::make('commercial_register_number')
-                            ->label('رقم السجل التجاري')
-                            ->placeholder('-'),
                         TextEntry::make('industry')
                             ->label('قطاع النشاط')
                             ->badge()
                             ->color('warning')
+                            ->placeholder('-'),
+                        TextEntry::make('profession.title_ar')
+                            ->label('المهنة')
+                            ->badge()
+                            ->color('info')
+                            ->placeholder('-'),
+                        TextEntry::make('salary')
+                            ->label('الراتب')
+                            ->numeric()
+                            ->placeholder('-'),
+                        TextEntry::make('age')
+                            ->label('السن')
+                            ->placeholder('-'),
+                        TextEntry::make('country.name_ar')
+                            ->label('الدولة')
                             ->placeholder('-'),
                         TextEntry::make('user.name')
                             ->label('المستخدم المسؤول')
@@ -33,32 +45,6 @@ class CompanyInfolist
                         TextEntry::make('user.phone')
                             ->label('رقم الهاتف')
                             ->placeholder('-'),
-                    ]),
-
-                Section::make('حالة واعتماد الشركة')
-                    ->icon('heroicon-o-check-badge')
-                    ->columns(2)
-                    ->schema([
-                        TextEntry::make('status')
-                            ->label('حالة الشركة')
-                            ->badge()
-                            ->color(fn (string $state): string => match ($state) {
-                                'approved' => 'success',
-                                'pending'  => 'warning',
-                                'rejected' => 'danger',
-                                default    => 'gray',
-                            })
-                            ->formatStateUsing(fn (string $state): string => match ($state) {
-                                'approved' => 'معتمدة',
-                                'pending'  => 'قيد المراجعة',
-                                'rejected' => 'مرفوضة',
-                                default    => $state,
-                            }),
-                        TextEntry::make('rejection_reason')
-                            ->label('سبب الرفض')
-                            ->placeholder('لا يوجد')
-                            ->visible(fn ($record) => $record?->status === 'rejected')
-                            ->columnSpanFull(),
                     ]),
 
                 Section::make('التواريخ والسجلات')

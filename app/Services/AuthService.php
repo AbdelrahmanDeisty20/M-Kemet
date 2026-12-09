@@ -52,7 +52,7 @@ class AuthService
             \App\Services\AdminNotificationService::notifyNewUserRegistered($user);
 
             return $this->successResponse([
-                'user'    => new CompanyRegisterResource($user->load('company')),
+                'user'    => new CompanyRegisterResource($user->load(['company.profession', 'company.country'])),
             ], __('messages.accountCreatedSuccessfully'), 201);
         });
     }

@@ -60,7 +60,7 @@ class ContactRequestService
 
         if ($existingApp) {
             return $this->successResponse([
-                'application'   => new ApplicationResource($existingApp->load(['company', 'candidateProfile'])),
+                'application'   => new ApplicationResource($existingApp->load(['company.profession', 'company.country', 'candidateProfile'])),
                 'already_sent'  => true,
             ], __('messages.contactRequestAlreadySent') ?? 'تم إرسال طلب التواصل لهذا الباحث عن العمل مسبقاً');
         }
@@ -83,7 +83,7 @@ class ContactRequestService
         \App\Services\AdminNotificationService::notifyContactRequestSent($application);
 
         return $this->successResponse([
-            'application'  => new ApplicationResource($application->load(['company', 'candidateProfile'])),
+            'application'  => new ApplicationResource($application->load(['company.profession', 'company.country', 'candidateProfile'])),
             'already_sent' => false,
         ], __('messages.contactRequestSentSuccessfully') ?? 'تم إرسال طلب التواصل للباحث عن العمل بنجاح', 201);
     }
@@ -134,6 +134,7 @@ class ContactRequestService
         $applications = Application::where('candidate_profile_id', $profile->id)
             ->with([
                 'company.country',
+                'company.profession',
                 'candidateProfile',
             ])
             ->latest()

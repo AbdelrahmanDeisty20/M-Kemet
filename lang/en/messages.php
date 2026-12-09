@@ -15,6 +15,7 @@ return [
     'experienceLevelsFetchedSuccessfully' => 'Experience levels retrieved successfully',
     'qualificationsFetchedSuccessfully'   => 'Qualifications retrieved successfully',
     'termsFetchedSuccessfully'            => 'Terms retrieved successfully',
+    'companiesFetchedSuccessfully'        => 'Companies retrieved successfully',
 
     // Authentication Messages
     'accountCreatedSuccessfully'     => 'Account created successfully.',
