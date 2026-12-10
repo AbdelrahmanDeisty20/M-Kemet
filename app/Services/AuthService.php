@@ -35,8 +35,8 @@ class AuthService
     {
         return DB::transaction(function () use ($data) {
             $user = User::create([
-                'email'     => $data['email'] ?? null,
-                'phone'     => $data['phone'],
+                'email'     => filled($data['email'] ?? null) ? $data['email'] : null,
+                'phone'     => filled($data['phone'] ?? null) ? $data['phone'] : null,
                 'password'  => Hash::make($data['password']),
                 'user_type' => 'company',
                 'status'    => 'active',
@@ -65,8 +65,8 @@ class AuthService
         return DB::transaction(function () use ($data) {
             $user = User::create([
                 'name'       => $data['name'],
-                'email'      => $data['email']?? null,
-                'phone'      => $data['phone'],
+                'email'      => filled($data['email'] ?? null) ? $data['email'] : null,
+                'phone'      => filled($data['phone'] ?? null) ? $data['phone'] : null,
                 'country_id' => $data['current_country_id'],
                 'password'   => Hash::make($data['password']),
                 'user_type'  => 'candidate',
@@ -197,7 +197,15 @@ class AuthService
      */
     public function login(array $data): JsonResponse
     {
-        $user = User::where('phone', $data['phone'])->first();
+        $identifier = filled($data['login'] ?? null)
+            ? $data['login']
+            : (filled($data['email'] ?? null) ? $data['email'] : ($data['phone'] ?? null));
+
+        $user = $identifier
+            ? User::where(function ($q) use ($identifier) {
+                $q->where('phone', $identifier)->orWhere('email', $identifier);
+            })->first()
+            : null;
 
         if (!$user || !Hash::check($data['password'], $user->password)) {
             return $this->errorResponse(__('messages.invalidCredentials'), 401);

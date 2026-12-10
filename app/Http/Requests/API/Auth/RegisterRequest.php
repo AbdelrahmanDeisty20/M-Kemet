@@ -17,8 +17,8 @@ class RegisterRequest extends FormRequest
         return [
             'name'         => ['nullable', 'string', 'max:255'],
             'company_name' => ['required', 'string', 'max:255'],
-            'phone'        => ['required', 'string', 'max:20', 'unique:users,phone'],
-            'email'     => ['nullable', 'string', 'email', 'max:255', 'unique:users,email'],
+            'phone'        => ['nullable', 'required_without:email', 'string', 'max:20', 'unique:users,phone'],
+            'email'     => ['nullable', 'required_without:phone', 'string', 'email', 'max:255', 'unique:users,email'],
             'password'  => ['required', 'confirmed', Password::min(8)],
         ];
     }

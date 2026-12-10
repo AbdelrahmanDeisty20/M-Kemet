@@ -40,7 +40,9 @@ class EditUserProfile extends EditRecord
             if ($user) {
                 $userData = [
                     'name'       => $data['user_name'] ?? $user->name,
-                    'phone'      => $data['user_phone'] ?? $user->phone,
+                    'phone'      => array_key_exists('user_phone', $data)
+                        ? (filled($data['user_phone']) ? $data['user_phone'] : null)
+                        : $user->phone,
                     'email'      => filled($data['user_email'] ?? null) ? $data['user_email'] : null,
                     'country_id' => $data['current_country_id'] ?? $user->country_id,
                 ];
@@ -53,7 +55,7 @@ class EditUserProfile extends EditRecord
             } else {
                 $user = User::create([
                     'name'       => $data['user_name'],
-                    'phone'      => $data['user_phone'],
+                    'phone'      => filled($data['user_phone'] ?? null) ? $data['user_phone'] : null,
                     'email'      => filled($data['user_email'] ?? null) ? $data['user_email'] : null,
                     'country_id' => $data['current_country_id'] ?? null,
                     'user_type'  => 'candidate',

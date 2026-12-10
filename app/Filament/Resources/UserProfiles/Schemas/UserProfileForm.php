@@ -33,7 +33,8 @@ class UserProfileForm
                         TextInput::make('user_phone')
                             ->label(fn () => __('admin.phone'))
                             ->tel()
-                            ->required()
+                            ->nullable()
+                            ->requiredWithout('user_email')
                             ->extraAttributes(['dir' => 'ltr'])
                             ->rule(fn (?UserProfile $record) => Rule::unique('users', 'phone')->ignore($record?->user_id))
                             ->maxLength(20),
@@ -41,6 +42,7 @@ class UserProfileForm
                             ->label(fn () => __('admin.email'))
                             ->email()
                             ->nullable()
+                            ->requiredWithout('user_phone')
                             ->extraAttributes(['dir' => 'ltr'])
                             ->rule(fn (?UserProfile $record) => Rule::unique('users', 'email')->ignore($record?->user_id))
                             ->maxLength(255),

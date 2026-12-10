@@ -14,7 +14,9 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'phone'    => ['required', 'string'],
+            'phone'    => ['nullable', 'required_without_all:email,login', 'string'],
+            'email'    => ['nullable', 'required_without_all:phone,login', 'string', 'email'],
+            'login'    => ['nullable', 'required_without_all:phone,email', 'string'],
             'password' => ['required', 'string'],
         ];
     }
@@ -23,6 +25,8 @@ class LoginRequest extends FormRequest
     {
         return [
             'phone'    => __('validation.attributes.phone'),
+            'email'    => __('validation.attributes.email'),
+            'login'    => __('validation.attributes.email') . ' / ' . __('validation.attributes.phone'),
             'password' => __('validation.attributes.password'),
         ];
     }

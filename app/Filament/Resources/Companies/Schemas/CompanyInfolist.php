@@ -88,6 +88,12 @@ class CompanyInfolist
                                     ->extraAttributes(['dir' => 'ltr'])
                                     ->visible(fn ($record): bool => filled($record->user_id))
                                     ->placeholder('-'),
+                                TextEntry::make('user.email')
+                                    ->label(fn () => __('admin.email'))
+                                    ->copyable()
+                                    ->extraAttributes(['dir' => 'ltr'])
+                                    ->visible(fn ($record): bool => filled($record->user_id))
+                                    ->placeholder('-'),
                                 TextEntry::make('applications_count')
                                     ->label(fn () => __('admin.applications_count'))
                                     ->state(fn ($record) => $record->applications()->count())

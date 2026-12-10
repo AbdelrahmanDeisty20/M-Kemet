@@ -350,4 +350,10 @@ return [
     'notif_type_profile_approved'       => 'Profile Approved',
     'notif_type_documents_rejected'     => 'Documents Rejected',
     'notif_type_documents_bulk_approval'=> 'Bulk Documents Approved',
+
+    // Company Login Account Creation
+    'sec_company_login_account'         => 'Company Login Account',
+    'sec_company_login_account_desc'    => 'Creates a linked user account directly so the company can log in',
+    'responsible_person_name'           => 'Contact Person Name (Optional)',
+    'password_company_create_helper'    => 'Password used by the company to sign in',
 ];

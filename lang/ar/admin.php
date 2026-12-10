@@ -350,4 +350,10 @@ return [
     'notif_type_profile_approved'       => 'اعتماد الملف',
     'notif_type_documents_rejected'     => 'رفض / مراجعة مستندات',
     'notif_type_documents_bulk_approval'=> 'اعتماد جماعي للمستندات',
+
+    // Company Login Account Creation
+    'sec_company_login_account'         => 'بيانات حساب دخول الشركة',
+    'sec_company_login_account_desc'    => 'يتم إنشاء حساب مستخدم مرتبط بالشركة مباشرة لتتمكن من تسجيل الدخول',
+    'responsible_person_name'           => 'اسم المسؤول (اختياري)',
+    'password_company_create_helper'    => 'كلمة المرور التي ستستخدمها الشركة لتسجيل الدخول',
 ];

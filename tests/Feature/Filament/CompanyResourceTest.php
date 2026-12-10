@@ -53,7 +53,7 @@ class CompanyResourceTest extends TestCase
         $this->assertSame('varchar', Schema::getColumnType('companies', 'age'));
     }
 
-    public function test_can_create_company_without_user_and_with_string_age_range_via_filament(): void
+    public function test_can_create_company_with_inline_user_and_string_age_range_via_filament(): void
     {
         $profession = Profession::create([
             'title_ar' => 'مهندس مدني',
@@ -74,6 +74,7 @@ class CompanyResourceTest extends TestCase
             ->assertSee('الراتب')
             ->assertSee('السن')
             ->assertSee('الدولة')
+            ->assertSee('بيانات حساب دخول الشركة')
             ->assertDontSee('الحساب المرتبط')
             ->assertDontSee('المستخدم المسؤول')
             ->assertDontSee('رقم السجل التجاري')
@@ -88,12 +89,22 @@ class CompanyResourceTest extends TestCase
                 'salary' => 8500,
                 'age' => 'من سن 20 الى سن 25',
                 'country_id' => $country->id,
+                'user_name' => 'مدير شركة النيل',
+                'user_phone' => '+201055566677',
+                'user_email' => 'nile@company.com',
+                'user_password' => 'companyPass123',
             ])
             ->call('create')
             ->assertHasNoFormErrors();
 
+        $companyUser = User::where('phone', '+201055566677')->first();
+        $this->assertNotNull($companyUser);
+        $this->assertSame('company', $companyUser->user_type);
+        $this->assertSame('active', $companyUser->status);
+        $this->assertSame('nile@company.com', $companyUser->email);
+
         $this->assertDatabaseHas('companies', [
-            'user_id' => null,
+            'user_id' => $companyUser->id,
             'company_name' => 'شركة النيل للمقاولات',
             'industry' => 'المقاولات',
             'profession_id' => $profession->id,
@@ -102,6 +113,39 @@ class CompanyResourceTest extends TestCase
             'country_id' => $country->id,
             'status' => 'approved',
         ]);
+
+        // Newly created company can immediately log in via /api/login (phone or email)
+        $this->postJson('/api/login', [
+            'phone' => '+201055566677',
+            'password' => 'companyPass123',
+        ])->assertOk()->assertJsonPath('status', true);
+
+        $this->postJson('/api/login', [
+            'email' => 'nile@company.com',
+            'password' => 'companyPass123',
+        ])->assertOk()->assertJsonPath('status', true);
+
+        // Creating a company with email only (phone = null)
+        Livewire::test(CreateCompany::class)
+            ->fillForm([
+                'company_name' => 'شركة البريد فقط',
+                'profession_id' => $profession->id,
+                'country_id' => $country->id,
+                'user_phone' => null,
+                'user_email' => 'emailonly@company.com',
+                'user_password' => 'emailPass123',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $emailOnlyUser = User::where('email', 'emailonly@company.com')->first();
+        $this->assertNotNull($emailOnlyUser);
+        $this->assertNull($emailOnlyUser->phone);
+
+        $this->postJson('/api/login', [
+            'email' => 'emailonly@company.com',
+            'password' => 'emailPass123',
+        ])->assertOk();
     }
 
     public function test_company_filament_list_view_and_edit_display_profession_salary_string_age_and_country(): void

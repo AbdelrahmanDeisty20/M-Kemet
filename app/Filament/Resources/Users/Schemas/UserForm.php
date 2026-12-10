@@ -31,7 +31,8 @@ class UserForm
                         TextInput::make('phone')
                             ->label(fn () => __('admin.phone'))
                             ->tel()
-                            ->required()
+                            ->nullable()
+                            ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : null)
                             ->unique(ignoreRecord: true)
                             ->maxLength(20),
                         Select::make('country_id')

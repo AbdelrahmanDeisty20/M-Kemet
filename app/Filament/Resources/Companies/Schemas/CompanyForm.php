@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\Companies\Schemas;
 
+use App\Models\Company;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\Rule;
 
 class CompanyForm
 {
@@ -73,6 +76,45 @@ class CompanyForm
                             ->helperText(fn () => __('admin.age_helper'))
                             ->maxLength(255)
                             ->nullable(),
+                    ]),
+
+                Section::make(fn () => __('admin.sec_company_login_account'))
+                    ->description(fn () => __('admin.sec_company_login_account_desc'))
+                    ->icon('heroicon-o-key')
+                    ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('user_name')
+                            ->label(fn () => __('admin.responsible_person_name'))
+                            ->placeholder(fn () => __('admin.company_name'))
+                            ->maxLength(255),
+                        TextInput::make('user_phone')
+                            ->label(fn () => __('admin.phone'))
+                            ->tel()
+                            ->nullable()
+                            ->extraAttributes(['dir' => 'ltr'])
+                            ->required(fn (?Company $record, Get $get, string $operation): bool => ($operation === 'create' || filled($record?->user_id)) && blank($get('user_email')))
+                            ->rule(fn (?Company $record) => Rule::unique('users', 'phone')->ignore($record?->user_id))
+                            ->maxLength(20),
+                        TextInput::make('user_email')
+                            ->label(fn () => __('admin.email'))
+                            ->email()
+                            ->nullable()
+                            ->extraAttributes(['dir' => 'ltr'])
+                            ->required(fn (?Company $record, Get $get, string $operation): bool => ($operation === 'create' || filled($record?->user_id)) && blank($get('user_phone')))
+                            ->rule(fn (?Company $record) => Rule::unique('users', 'email')->ignore($record?->user_id))
+                            ->maxLength(255),
+                        TextInput::make('user_password')
+                            ->label(fn () => __('admin.password'))
+                            ->password()
+                            ->revealable()
+                            ->nullable()
+                            ->minLength(6)
+                            ->maxLength(255)
+                            ->required(fn (string $operation): bool => $operation === 'create')
+                            ->helperText(fn (string $operation): string => $operation === 'create'
+                                ? __('admin.password_company_create_helper')
+                                : __('admin.password_edit_helper')),
                     ]),
             ]);
     }

@@ -2,7 +2,10 @@
 
 namespace App\Filament\Resources\Companies\Tables;
 
+use App\Filament\Resources\Companies\CompanyResource;
+use App\Models\Company;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -11,6 +14,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class CompaniesTable
 {
@@ -60,10 +64,15 @@ class CompaniesTable
                             ->orWhere('name_en', 'like', "%{$search}%"));
                     }),
                 TextColumn::make('user.phone')
-                    ->label(fn () => __('admin.phone'))
+                    ->label(fn () => __('admin.phone') . ' / ' . __('admin.email'))
+                    ->state(fn ($record) => $record->user?->phone ?: ($record->user?->email ?: '-'))
                     ->extraAttributes(['dir' => 'ltr'])
                     ->placeholder('-')
-                    ->searchable(),
+                    ->searchable(query: function (Builder $query, string $search) {
+                        $query->whereHas('user', fn (Builder $q) => $q
+                            ->where('phone', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%"));
+                    }),
                 TextColumn::make('applications_count')
                     ->label(fn () => __('admin.applications_count'))
                     ->counts('applications')
@@ -92,10 +101,21 @@ class CompaniesTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                DeleteAction::make()
+                    ->using(function (Company $record): bool {
+                        CompanyResource::deleteCompanyCompletely($record);
+
+                        return true;
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->fetchSelectedRecords()
+                        ->action(function (Collection $records, DeleteBulkAction $action): void {
+                            $records->each(fn (Company $record) => CompanyResource::deleteCompanyCompletely($record));
+                            $action->success();
+                        }),
                 ]),
             ])
             ->emptyStateHeading(fn () => __('admin.no_companies_heading'))

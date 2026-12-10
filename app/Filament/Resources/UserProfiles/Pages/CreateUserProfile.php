@@ -18,7 +18,7 @@ class CreateUserProfile extends CreateRecord
         return DB::transaction(function () use ($data): Model {
             $user = User::create([
                 'name'       => $data['user_name'],
-                'phone'      => $data['user_phone'],
+                'phone'      => filled($data['user_phone'] ?? null) ? $data['user_phone'] : null,
                 'email'      => filled($data['user_email'] ?? null) ? $data['user_email'] : null,
                 'country_id' => $data['current_country_id'] ?? null,
                 'user_type'  => 'candidate',

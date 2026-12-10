@@ -16,8 +16,8 @@ class RegisterCandidateRequest extends FormRequest
     {
         return [
             'name'               => ['required', 'string', 'max:255'],
-            'email'              => ['nullable', 'string', 'email', 'max:255', 'unique:users,email'],
-            'phone'              => ['required', 'string', 'max:20', 'unique:users,phone'],
+            'email'              => ['nullable', 'required_without:phone', 'string', 'email', 'max:255', 'unique:users,email'],
+            'phone'              => ['nullable', 'required_without:email', 'string', 'max:20', 'unique:users,phone'],
             'password'           => ['required', 'confirmed', Password::min(8)],
             'current_country_id' => ['required', 'integer', 'exists:countries,id'],
             'birth_date'         => ['required', 'date', 'date_format:Y-m-d'],

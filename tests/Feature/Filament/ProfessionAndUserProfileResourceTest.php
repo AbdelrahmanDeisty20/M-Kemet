@@ -187,6 +187,23 @@ class ProfessionAndUserProfileResourceTest extends TestCase
         $this->assertSame('سارة محمود المعدل', $createdUser->fresh()->name);
         $this->assertSame('+201000000099', $createdUser->fresh()->phone);
         $this->assertSame(6, (int) $createdProfile->fresh()->experience_years);
+
+        // Creating a candidate via admin form with email only (phone = null)
+        Livewire::test(CreateUserProfile::class)
+            ->fillForm([
+                'user_name'          => 'حسام بدون هاتف',
+                'user_phone'         => null,
+                'user_email'         => 'hossam_no_phone@example.com',
+                'current_country_id' => $country->id,
+                'profession_id'      => $profession->id,
+                'status'             => 'pending',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $emailOnlyUser = User::where('email', 'hossam_no_phone@example.com')->first();
+        $this->assertNotNull($emailOnlyUser);
+        $this->assertNull($emailOnlyUser->phone);
     }
 
     public function test_profession_filament_pages_and_crud_work_with_title_ar_and_title_en(): void

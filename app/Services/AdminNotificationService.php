@@ -33,8 +33,9 @@ class AdminNotificationService
         if ($user->isCompany()) {
             $user->load('company');
             $companyName = $user->company?->company_name ?? $user->name ?? 'شركة جديدة';
+            $contact = $user->phone ?: ($user->email ?: 'غير متوفر');
             $title = 'تسجيل حساب شركة جديد 🏢';
-            $body = "قامت الشركة ({$companyName}) بالانضمام للمنصة.\n📱 رقم الهاتف: {$user->phone}";
+            $body = "قامت الشركة ({$companyName}) بالانضمام للمنصة.\n📱 الهاتف / البريد: {$contact}";
             $color = 'info';
             $icon = 'heroicon-o-building-office-2';
 
@@ -43,8 +44,9 @@ class AdminNotificationService
                 : UserResource::getUrl('view', ['record' => $user->id]);
         } else {
             $candidateName = $user->name ?? 'مرشح جديد';
+            $contact = $user->phone ?: ($user->email ?: 'غير متوفر');
             $title = 'تسجيل حساب باحث عن عمل جديد 👤';
-            $body = "قام الباحث عن العمل ({$candidateName}) بالانضمام للمنصة.\n📱 رقم الهاتف: {$user->phone}";
+            $body = "قام الباحث عن العمل ({$candidateName}) بالانضمام للمنصة.\n📱 الهاتف / البريد: {$contact}";
             $color = 'success';
             $icon = 'heroicon-o-user-plus';
 
@@ -117,9 +119,10 @@ class AdminNotificationService
         $uploadedText = !empty($uploadedList) ? implode(' - ', $uploadedList) : 'لا يوجد وثائق مرفوعة';
         $missingText  = !empty($missingList)  ? implode(' - ', $missingList)  : '✅ تم إكمال كافة الوثائق المطلوبة';
 
-        $candidateName = $user->name ?? $user->phone;
+        $candidateName = $user->name ?? ($user->phone ?: ($user->email ?? 'مرشح'));
+        $contact = $user->phone ?: ($user->email ?: 'غير متوفر');
         $title = 'تحديث مستندات ووثائق المرشح 📄';
-        $body = "👤 المرشح: {$candidateName} | 📱 الهاتف: {$user->phone}\n"
+        $body = "👤 المرشح: {$candidateName} | 📱 التواصل: {$contact}\n"
               . "📌 الوثائق المرفوعة: {$uploadedText}\n"
               . "⏳ الوثائق المتبقية / المفقودة: {$missingText}";
 
@@ -153,8 +156,9 @@ class AdminNotificationService
         $typeLabel = $user->isCompany() ? 'شركة' : 'باحث عن عمل';
         $name = $user->isCompany() ? ($user->company?->company_name ?? $user->name) : $user->name;
 
+        $contact = $user->phone ?: ($user->email ?: 'غير متوفر');
         $title = 'حذف حساب من المنصة ❌';
-        $body = "قام حساب ({$typeLabel}: {$name}) بحذف حسابه نهائياً من المنصة.\n📱 رقم الهاتف: {$user->phone}";
+        $body = "قام حساب ({$typeLabel}: {$name}) بحذف حسابه نهائياً من المنصة.\n📱 الهاتف / البريد: {$contact}";
 
         $viewUrl = UserResource::getUrl('index');
 

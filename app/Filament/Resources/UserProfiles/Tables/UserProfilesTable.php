@@ -28,7 +28,7 @@ class UserProfilesTable
                 TextColumn::make('user.name')
                     ->label(fn () => __('admin.job_seeker'))
                     ->weight(FontWeight::Bold)
-                    ->description(fn ($record) => $record->user?->phone)
+                    ->description(fn ($record) => $record->user?->phone ?: $record->user?->email)
                     ->searchable(query: function (Builder $query, string $search) {
                         $query->whereHas('user', fn (Builder $q) => $q
                             ->where('name', 'like', "%{$search}%")
