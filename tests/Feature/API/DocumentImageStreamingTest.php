@@ -137,4 +137,50 @@ class DocumentImageStreamingTest extends TestCase
         $this->withToken($token)->get("/documents/{$docId}/file")->assertOk();
         $this->withToken($token)->get("/api/candidate/documents/{$docId}/file")->assertOk();
     }
+
+    public function test_candidate_can_upload_images_in_any_format_such_as_webp_heic_or_bmp(): void
+    {
+        Storage::fake('public');
+        Storage::fake('private');
+
+        $candidate = User::create([
+            'name'      => 'ياسين طارق',
+            'email'     => 'yassin.docs@example.com',
+            'phone'     => '+201077777771',
+            'user_type' => 'candidate',
+            'status'    => 'active',
+            'password'  => bcrypt('password'),
+        ]);
+
+        UserProfile::create([
+            'user_id' => $candidate->id,
+            'status'  => 'pending',
+        ]);
+
+        $token = $candidate->createToken('test')->plainTextToken;
+
+        $this->withToken($token)->postJson('/api/candidate/documents', [
+            'document_type' => 'national_id',
+            'file'          => UploadedFile::fake()->create('national_id.webp', 120, 'image/webp'),
+        ])->assertOk()->assertJsonPath('status', true);
+
+        $this->withToken($token)->postJson('/api/candidate/documents', [
+            'document_type' => 'passport',
+            'file'          => UploadedFile::fake()->create('passport.heic', 150, 'image/heic'),
+        ])->assertOk()->assertJsonPath('status', true);
+
+        $this->withToken($token)->postJson('/api/candidate/documents', [
+            'document_type' => 'personal_photo',
+            'file'          => UploadedFile::fake()->create('avatar.bmp', 100, 'image/bmp'),
+        ])->assertOk()->assertJsonPath('status', true);
+
+        $docs = Document::where('user_id', $candidate->id)->get();
+        $this->assertCount(3, $docs);
+        $this->assertTrue($docs->every(fn (Document $doc) => $doc->is_image));
+
+        $this->withToken($token)->postJson('/api/candidate/video', [
+            'video'            => UploadedFile::fake()->create('intro.mkv', 500, 'video/x-matroska'),
+            'duration_seconds' => 45,
+        ])->assertOk()->assertJsonPath('status', true);
+    }
 }

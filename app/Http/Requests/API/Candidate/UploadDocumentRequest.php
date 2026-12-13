@@ -15,7 +15,7 @@ class UploadDocumentRequest extends FormRequest
     {
         return [
             'document_type' => ['required', 'string', 'in:personal_photo,national_id,passport,cv'],
-            'file'          => ['required', 'file', 'mimes:pdf,jpeg,jpg,png', 'max:10240'], // 10MB
+            'file'          => ['required', 'file', 'max:10240'], // 10MB
         ];
     }
 

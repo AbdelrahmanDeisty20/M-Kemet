@@ -81,7 +81,9 @@ class Document extends Model
     public function getIsImageAttribute(): bool
     {
         $ext = strtolower(pathinfo($this->file_path, PATHINFO_EXTENSION));
-        return in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg']) || $this->document_type === 'personal_photo';
+        return in_array($ext, [
+            'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'heic', 'heif', 'jfif', 'avif', 'tif', 'tiff',
+        ]) || $this->document_type === 'personal_photo';
     }
 
     public function getIsPdfAttribute(): bool

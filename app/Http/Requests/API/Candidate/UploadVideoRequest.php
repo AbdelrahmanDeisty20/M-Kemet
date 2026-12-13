@@ -14,7 +14,7 @@ class UploadVideoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'video'            => ['required', 'file', 'mimes:mp4,mov,avi,webm', 'max:51200'], // 50MB
+            'video'            => ['required', 'file', 'max:51200'], // 50MB
             'duration_seconds' => ['nullable', 'integer', 'max:300'],
         ];
     }
