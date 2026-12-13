@@ -56,6 +56,10 @@ class ViewUserProfile extends ViewRecord
                 ->requiresConfirmation()
                 ->modalHeading(fn () => __('admin.approve_all_heading'))
                 ->modalDescription(fn () => __('admin.approve_all_desc'))
+                ->disabled(fn (): bool => ! ($this->getRecord()?->hasUploadedFiles() ?? false))
+                ->tooltip(fn (): ?string => ($this->getRecord()?->hasUploadedFiles() ?? false)
+                    ? null
+                    : __('admin.cannot_approve_without_files'))
                 ->visible(fn () => filled($this->getRecord()?->user_id) && !in_array($this->getRecord()?->status, ['approved', 'rejected'], true))
                 ->action(function (): void {
                     /** @var UserProfile $profile */
@@ -63,6 +67,15 @@ class ViewUserProfile extends ViewRecord
                     $user = $profile->user;
 
                     if (!$user) {
+                        return;
+                    }
+
+                    if (! $profile->hasUploadedFiles()) {
+                        Notification::make()
+                            ->title(__('admin.cannot_approve_without_files'))
+                            ->danger()
+                            ->send();
+
                         return;
                     }
 

@@ -166,6 +166,14 @@ class UserProfile extends Model
     }
 
     /**
+     * Determine whether the candidate has uploaded at least one document or intro video.
+     */
+    public function hasUploadedFiles(): bool
+    {
+        return $this->documents()->exists() || $this->video()->exists();
+    }
+
+    /**
      * Evaluate whether this candidate profile is approved to apply to a company.
      *
      * @return array{eligible: bool, reason_key: ?string}

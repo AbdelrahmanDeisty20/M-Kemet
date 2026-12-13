@@ -150,6 +150,7 @@ class UserProfileInfolist
                                             ->icon('heroicon-m-pencil')
                                             ->color('gray')
                                             ->link()
+                                            ->visible(fn (?UserProfile $record): bool => ($record?->status ?? 'pending') === 'pending')
                                             ->schema([
                                                 Select::make('status')
                                                     ->label(fn () => __('admin.new_candidate_status'))
@@ -168,6 +169,15 @@ class UserProfileInfolist
                                                     ->required(fn (Get $get): bool => $get('status') === 'rejected'),
                                             ])
                                             ->action(function (UserProfile $record, array $data): void {
+                                                if ($data['status'] === 'approved' && ! $record->hasUploadedFiles()) {
+                                                    Notification::make()
+                                                        ->title(__('admin.cannot_approve_without_files'))
+                                                        ->danger()
+                                                        ->send();
+
+                                                    return;
+                                                }
+
                                                 $record->update([
                                                     'status'           => $data['status'],
                                                     'rejection_reason' => $data['status'] === 'rejected'

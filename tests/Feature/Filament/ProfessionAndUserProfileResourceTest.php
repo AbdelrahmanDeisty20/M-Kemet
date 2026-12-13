@@ -24,6 +24,7 @@ use App\Models\Qualification;
 use App\Models\User;
 use App\Models\UserProfile;
 use App\Models\Video;
+use App\Services\AdminNotificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -337,5 +338,103 @@ class ProfessionAndUserProfileResourceTest extends TestCase
 
         Storage::disk('private')->assertMissing($docPath);
         Storage::disk('public')->assertMissing($videoPath);
+    }
+
+    public function test_candidate_cannot_be_approved_without_uploaded_files_and_admin_notifications_are_not_duplicated(): void
+    {
+        Storage::fake('public');
+        Storage::fake('private');
+
+        $candidate = User::create([
+            'name'      => 'خالد بدون ملفات',
+            'email'     => 'khaled_nofiles@example.com',
+            'phone'     => '+201088887777',
+            'user_type' => 'candidate',
+            'status'    => 'active',
+            'password'  => bcrypt('password'),
+        ]);
+
+        $profile = UserProfile::create([
+            'user_id' => $candidate->id,
+            'status'  => 'pending',
+        ]);
+
+        // 1. Without any uploaded documents or video: approve_all is disabled & EditUserProfile rejects approved status
+        Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->assertActionDisabled('approve_all');
+
+        Livewire::test(EditUserProfile::class, ['record' => $profile->getRouteKey()])
+            ->fillForm([
+                'status' => 'approved',
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['status']);
+
+        $this->assertSame('pending', $profile->fresh()->status);
+
+        // 2. Uploading multiple files for the same candidate via API sends ONLY 1 unified unread dashboard notification
+        auth()->guard('web')->logout();
+        $this->app['auth']->forgetGuards();
+        $token = $candidate->createToken('auth_token')->plainTextToken;
+
+        $this->withToken($token)->postJson('/api/candidate/documents', [
+            'document_type' => 'personal_photo',
+            'file'          => UploadedFile::fake()->image('photo.jpg', 100, 100),
+        ])->assertOk();
+
+        $this->withToken($token)->postJson('/api/candidate/documents', [
+            'document_type' => 'national_id',
+            'file'          => UploadedFile::fake()->image('id.jpg', 200, 150),
+        ])->assertOk();
+
+        $this->withToken($token)->postJson('/api/candidate/video', [
+            'video'            => UploadedFile::fake()->create('intro.mp4', 200, 'video/mp4'),
+            'duration_seconds' => 30,
+        ])->assertOk();
+
+        $this->withoutToken();
+        $this->app['auth']->forgetGuards();
+        \Illuminate\Support\Facades\Auth::shouldUse('web');
+        $this->actingAs($this->admin, 'web');
+
+        // Admin should have 1 unified unread document-update notification (not 3 duplicate rows)
+        $this->assertSame(1, $this->admin->unreadNotifications()->count());
+        $latestData = $this->admin->unreadNotifications()->first()->data;
+        $this->assertStringContainsString('صورة شخصية', $latestData['body']);
+        $this->assertStringContainsString('الهوية الوطنية', $latestData['body']);
+        $this->assertStringContainsString('الفيديو التعريفي', $latestData['body']);
+
+        // 3. Now that files exist, approve_all is enabled and succeeds
+        Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->assertActionEnabled('approve_all')
+            ->callAction('approve_all')
+            ->assertRedirect();
+
+        $this->assertSame('approved', $profile->fresh()->status);
+
+        // 4. Duplicate contact request notifications with identical content do not duplicate unread alerts
+        $companyA = Company::create(['company_name' => 'شركة ألف', 'status' => 'approved']);
+        $companyB = Company::create(['company_name' => 'شركة باء', 'status' => 'approved']);
+
+        $appA = Application::create([
+            'company_id'           => $companyA->id,
+            'candidate_profile_id' => $profile->id,
+            'initiated_by'         => 'candidate',
+            'status'               => 'pending',
+        ]);
+        $appB = Application::create([
+            'company_id'           => $companyB->id,
+            'candidate_profile_id' => $profile->id,
+            'initiated_by'         => 'candidate',
+            'status'               => 'pending',
+        ]);
+
+        // Calling notifyContactRequestSent twice for appA stays deduplicated; appB adds a 2nd distinct notification
+        AdminNotificationService::notifyContactRequestSent($appA);
+        AdminNotificationService::notifyContactRequestSent($appA);
+        AdminNotificationService::notifyContactRequestSent($appB);
+
+        // Total unread = 1 doc upload + 2 distinct contact requests = 3 (not 4+)
+        $this->assertSame(3, $this->admin->unreadNotifications()->count());
     }
 }

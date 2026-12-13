@@ -23,6 +23,38 @@ class AdminNotificationService
     }
 
     /**
+     * إزالة الإشعارات غير المقروءة المكررة قبل إرسال إشعار جديد.
+     * عند تحديد matchUrlOnly = true يتم استبدال أي إشعار غير مقروء لنفس العنوان والرابط (مثل تحديث مستندات المرشح).
+     */
+    protected static function removeUnreadDuplicates($admins, string $title, string $viewUrl, ?string $body = null, bool $matchUrlOnly = false): void
+    {
+        foreach ($admins as $admin) {
+            $admin->unreadNotifications()
+                ->get()
+                ->filter(function ($notification) use ($title, $viewUrl, $body, $matchUrlOnly): bool {
+                    $data = is_array($notification->data)
+                        ? $notification->data
+                        : json_decode((string) $notification->data, true);
+
+                    if (! is_array($data)) {
+                        return false;
+                    }
+
+                    $notifTitle = $data['title'] ?? null;
+                    $notifBody  = $data['body'] ?? null;
+                    $notifUrl   = $data['actions'][0]['url'] ?? null;
+
+                    if ($notifTitle !== $title || $notifUrl !== $viewUrl) {
+                        return false;
+                    }
+
+                    return $matchUrlOnly || $notifBody === $body;
+                })
+                ->each->delete();
+        }
+    }
+
+    /**
      * 1. إشعار الأدمن عند تسجيل حساب جديد (باحث عن عمل / شركة)
      */
     public static function notifyNewUserRegistered(User $user): void
@@ -55,6 +87,8 @@ class AdminNotificationService
                 ? UserProfileResource::getUrl('view', ['record' => $profileId])
                 : DocumentResource::getUrl('view', ['record' => $user->id]);
         }
+
+        static::removeUnreadDuplicates($admins, $title, $viewUrl, $body);
 
         Notification::make()
             ->title($title)
@@ -131,6 +165,8 @@ class AdminNotificationService
             ? UserProfileResource::getUrl('view', ['record' => $profileId])
             : DocumentResource::getUrl('view', ['record' => $user->id]);
 
+        static::removeUnreadDuplicates($admins, $title, $viewUrl, matchUrlOnly: true);
+
         Notification::make()
             ->title($title)
             ->body($body)
@@ -161,6 +197,8 @@ class AdminNotificationService
         $body = "قام حساب ({$typeLabel}: {$name}) بحذف حسابه نهائياً من المنصة.\n📱 الهاتف / البريد: {$contact}";
 
         $viewUrl = UserResource::getUrl('index');
+
+        static::removeUnreadDuplicates($admins, $title, $viewUrl, $body);
 
         Notification::make()
             ->title($title)
@@ -213,6 +251,8 @@ class AdminNotificationService
         $viewUrl = $application->candidate_profile_id
             ? UserProfileResource::getUrl('view', ['record' => $application->candidate_profile_id])
             : ApplicationResource::getUrl('view', ['record' => $application->id]);
+
+        static::removeUnreadDuplicates($admins, $title, $viewUrl, $body);
 
         Notification::make()
             ->title($title)

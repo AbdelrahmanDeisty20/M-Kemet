@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\UserProfiles\Schemas;
 
 use App\Models\UserProfile;
+use Closure;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -148,6 +149,14 @@ class UserProfileForm
                                 'rejected' => __('admin.status_rejected'),
                             ])
                             ->default('pending')
+                            ->helperText(fn (?UserProfile $record, string $operation): ?string => $operation === 'edit' && $record && $record->status !== 'approved' && ! $record->hasUploadedFiles()
+                                ? __('admin.cannot_approve_without_files')
+                                : null)
+                            ->rule(fn (?UserProfile $record, string $operation): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record, $operation): void {
+                                if ($operation === 'edit' && $value === 'approved' && $record && $record->status !== 'approved' && ! $record->hasUploadedFiles()) {
+                                    $fail(__('admin.cannot_approve_without_files'));
+                                }
+                            })
                             ->live()
                             ->required(),
                         Textarea::make('rejection_reason')
