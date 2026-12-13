@@ -7,6 +7,7 @@ use App\Filament\Resources\UserProfiles\Pages\CreateUserProfile;
 use App\Filament\Resources\UserProfiles\Pages\EditUserProfile;
 use App\Filament\Resources\UserProfiles\Pages\ListUserProfiles;
 use App\Filament\Resources\UserProfiles\Pages\ViewUserProfile;
+use App\Filament\Resources\UserProfiles\RelationManagers\ApplicationsRelationManager;
 use App\Filament\Resources\UserProfiles\Schemas\UserProfileForm;
 use App\Filament\Resources\UserProfiles\Schemas\UserProfileInfolist;
 use App\Filament\Resources\UserProfiles\Tables\UserProfilesTable;
@@ -92,7 +93,9 @@ class UserProfileResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            ApplicationsRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

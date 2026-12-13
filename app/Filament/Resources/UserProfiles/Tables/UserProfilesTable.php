@@ -22,6 +22,9 @@ class UserProfilesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->withCount([
+                'applications as candidate_applications_count' => fn (Builder $q) => $q->where('initiated_by', 'candidate'),
+            ]))
             ->defaultSort('created_at', 'desc')
             ->striped()
             ->columns([
@@ -72,6 +75,13 @@ class UserProfilesTable
                     ->label(fn () => __('admin.willing_to_travel'))
                     ->boolean()
                     ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('candidate_applications_count')
+                    ->label(fn () => __('admin.candidate_submitted_requests'))
+                    ->state(fn (UserProfile $record): int => (int) ($record->candidate_applications_count ?? $record->applications()->where('initiated_by', 'candidate')->count()))
+                    ->badge()
+                    ->color('info')
+                    ->sortable()
+                    ->toggleable(),
                 TextColumn::make('status')
                     ->label(fn () => __('admin.profile_status'))
                     ->badge()

@@ -186,6 +186,16 @@ class UserProfileInfolist
                                     ->color('danger')
                                     ->placeholder(fn () => __('admin.no_rejection_reason'))
                                     ->visible(fn (?UserProfile $record): bool => $record?->status === 'rejected' || filled($record?->rejection_reason)),
+                                TextEntry::make('candidate_applications_count')
+                                    ->label(fn () => __('admin.candidate_submitted_requests'))
+                                    ->state(fn ($record) => $record->applications()->where('initiated_by', 'candidate')->count())
+                                    ->badge()
+                                    ->color('info'),
+                                TextEntry::make('company_requests_count')
+                                    ->label(fn () => __('admin.company_contact_requests'))
+                                    ->state(fn ($record) => $record->applications()->where('initiated_by', 'company')->count())
+                                    ->badge()
+                                    ->color('primary'),
                                 TextEntry::make('created_at')
                                     ->label(fn () => __('admin.created_at'))
                                     ->since()

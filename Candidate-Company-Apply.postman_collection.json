@@ -1,0 +1,156 @@
+{
+  "info": {
+    "_postman_id": "e7a9c310-6f2d-4c8a-9b14-5d3e7f8a9c01",
+    "name": "Candidate Apply to Company",
+    "description": "Postman Collection مخصصة للجزء الجديد فقط: تقديم الباحث عن عمل ببياناته ومستنداته المعتمدة إلى شركة.\n\n=== تسلسل الاختبار في Flutter / Postman ===\n1. ضع auth_token لحساب باحث عن عمل في متغيرات الكوليكشن (يمكنك الحصول عليه من Auth.postman_collection.json).\n2. افحص أهلية التقديم عبر GET /api/candidate/my-document (الحقل can_apply).\n3. اعرض الشركات عبر GET /api/companies أو تفاصيل شركة عبر GET /api/companies/{id} لمراقبة حقل has_applied.\n4. نفّذ التقديم عبر POST /api/candidate/companies/{id}/apply (يُشترط اعتماد الملف + الـ 4 مستندات + الفيديو، ويمنع التكرار بكود 409).\n5. استعرض طلبات الباحث عبر المسار المحدّث GET /api/candidate/my-applications.\n\n=== الإعدادات ===\n- غيّر {{base_url}} بين المحلي (http://127.0.0.1:8000) والحي (https://m-kemet.aqarmousa.com).\n- غيّر {{lang}} بين ar و en لتبديل لغة الرسائل عبر Accept-Language.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string",
+      "description": "البيئة المحلية: http://127.0.0.1:8000 | السيرفر الحي: https://m-kemet.aqarmousa.com"
+    },
+    {
+      "key": "prod_url",
+      "value": "https://m-kemet.aqarmousa.com",
+      "type": "string",
+      "description": "رابط السيرفر الحي (انسخه إلى base_url لاختبار الإنتاج)"
+    },
+    {
+      "key": "lang",
+      "value": "ar",
+      "type": "string",
+      "description": "لغة الاستجابة عبر Accept-Language: ar أو en"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string",
+      "description": "Bearer Token الخاص بحساب الباحث عن عمل (candidate)"
+    },
+    {
+      "key": "company_id",
+      "value": "1",
+      "type": "string",
+      "description": "معرّف الشركة المراد التقديم عليها"
+    }
+  ],
+  "item": [
+    {
+      "name": "📩 Candidate Apply to Companies",
+      "description": "فحص أهلية التقديم، استعراض الشركات مع مؤشر التقديم، إرسال بيانات الباحث للشركة، ومتابعة الطلبات.",
+      "item": [
+        {
+          "name": "1. Check Candidate Eligibility (فحص أهلية التقديم - can_apply)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "description": "ar أو en", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/candidate/my-document",
+              "host": ["{{base_url}}"],
+              "path": ["api", "candidate", "my-document"]
+            },
+            "description": "جلب ملف الباحث مع الحقول الجديدة:\n- data.profile.can_apply (boolean): يكون true فقط إذا كان status = approved + جميع المستندات الأربعة (personal_photo, national_id, passport, cv) معتمدة + الفيديو التعريفي مرفوع ومعتمد.\n- data.profile.approval_status: (approved | pending | rejected).\n- data.profile.rejection_reason: سبب الرفض العام إن وجد."
+          },
+          "response": []
+        },
+        {
+          "name": "2. List Companies with has_applied (قائمة الشركات + مؤشر التقديم)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "description": "ar أو en", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "description": "مهم لإرجاع has_applied بشكل دقيق للباحث المسجل", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/companies?per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "companies"],
+              "query": [
+                { "key": "per_page", "value": "10" },
+                { "key": "page", "value": "1" },
+                { "key": "profession_id", "value": "", "disabled": true },
+                { "key": "country_id", "value": "", "disabled": true },
+                { "key": "keyword", "value": "", "disabled": true }
+              ]
+            },
+            "description": "جلب قائمة الشركات المعتمدة.\n- عند إرسال Authorization لباحث مسجل: يرجع داخل كل شركة حقل has_applied (true/false) ليغيّر Flutter شكل الزر إلى «تم التقديم» أو «إرسال بياناتي»."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Show Company Details with has_applied (تفاصيل شركة)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "description": "ar أو en", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/companies/{{company_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "companies", "{{company_id}}"]
+            },
+            "description": "عرض تفاصيل الشركة المعتمدة مع حقل data.has_applied (true/false) للباحث المسجل."
+          },
+          "response": []
+        },
+        {
+          "name": "4. Apply to Company (إرسال بيانات الباحث المعتمدة للشركة)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "description": "ar أو en", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"notes\": \"متاح للبدء فوراً ولدي خبرة في نفس المجال\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/candidate/companies/{{company_id}}/apply",
+              "host": ["{{base_url}}"],
+              "path": ["api", "candidate", "companies", "{{company_id}}", "apply"]
+            },
+            "description": "إرسال ملف الباحث وبياناته المعتمدة إلى الشركة المطلوبة (notes اختياري بحد أقصى 1000 حرف).\n\nالاستجابات المتوقعة:\n- 201 Created: تم الإرسال بنجاح (initiated_by = candidate، status = pending، ويُرسل إشعار للشركة والإدارة).\n- 403 Forbidden: إذا كان ملف الباحث أو أي من المستندات الأربعة أو الفيديو مرفوضاً أو قيد المراجعة أو ناقصاً، أو إذا لم يكن الحساب من نوع candidate.\n- 404 Not Found: إذا كانت الشركة غير موجودة أو غير معتمدة.\n- 409 Conflict: لمنع التكرار إذا كان للباحث طلب مسجل مسبقاً مع نفس الشركة (سواء قدّم هو أو تواصلت معه الشركة)."
+          },
+          "response": []
+        },
+        {
+          "name": "5. My Applications (قائمة طلبات التقديم للباحث)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "description": "ar أو en", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/candidate/my-applications?per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "candidate", "my-applications"],
+              "query": [
+                { "key": "per_page", "value": "10" },
+                { "key": "page", "value": "1" },
+                { "key": "initiated_by", "value": "candidate", "disabled": true, "description": "اختياري: candidate (التي قدّمها الباحث) أو company (الواردة من الشركات)" }
+              ]
+            },
+            "description": "المسار المحدّث بدلاً من /api/candidate/contact-requests.\nيرجع جميع الطلبات الخاصة بالباحث مع حقل initiated_by في كل عنصر، ويمكن فلترتها بـ initiated_by=candidate أو initiated_by=company."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

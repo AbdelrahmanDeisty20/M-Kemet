@@ -412,17 +412,33 @@ class AdminBilingualAndAllResourcesTest extends TestCase
         $application = Application::create([
             'company_id'           => $company->id,
             'candidate_profile_id' => $profile->id,
+            'initiated_by'         => 'candidate',
             'status'               => 'pending',
             'notes'                => 'Waiting review',
         ]);
 
-        // Candidate view renders video section, document section, compact cards (without ApplicationsRelationManager)
+        // Candidate view renders video section, document section, compact cards, and ApplicationsRelationManager
         $this->get("/admin/user-profiles/{$profile->id}")
             ->assertOk()
             ->assertSee('الفيديو التعريفي للمرشح')
             ->assertSee('قائمة المستندات المرفوعة التفصيلية')
-            ->assertDontSee('Gulf Builders')
-            ->assertDontSee($application->code);
+            ->assertSee('طلبات التواصل والتقديم')
+            ->assertSee('طلبات من الباحثين')
+            ->assertSee('Gulf Builders')
+            ->assertSee($application->code)
+            ->assertSee('من باحث عن عمل');
+
+        // Company view also renders candidate-submitted applications in ApplicationsRelationManager
+        $this->get("/admin/companies/{$company->id}")
+            ->assertOk()
+            ->assertSee('طلبات التواصل والتقديم')
+            ->assertSee('طلبات من الباحثين')
+            ->assertSee($application->code)
+            ->assertSee('من باحث عن عمل');
+
+        // Companies & Candidates index tables show candidate-submitted requests column
+        $this->get('/admin/companies')->assertOk()->assertSee('طلبات من الباحثين');
+        $this->get('/admin/user-profiles')->assertOk()->assertSee('طلبات من الباحثين');
 
         // Pending state: Approve & Reject decision buttons are visible; status badges are hidden
         Livewire::test(ViewUserProfile::class, ['record' => $profile->id])

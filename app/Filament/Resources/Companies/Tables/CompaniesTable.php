@@ -21,6 +21,9 @@ class CompaniesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->withCount([
+                'applications as candidate_applications_count' => fn (Builder $q) => $q->where('initiated_by', 'candidate'),
+            ]))
             ->defaultSort('created_at', 'desc')
             ->striped()
             ->columns([
@@ -73,6 +76,12 @@ class CompaniesTable
                             ->where('phone', 'like', "%{$search}%")
                             ->orWhere('email', 'like', "%{$search}%"));
                     }),
+                TextColumn::make('candidate_applications_count')
+                    ->label(fn () => __('admin.candidate_submitted_requests'))
+                    ->state(fn (Company $record): int => (int) ($record->candidate_applications_count ?? $record->applications()->where('initiated_by', 'candidate')->count()))
+                    ->badge()
+                    ->color('info')
+                    ->sortable(),
                 TextColumn::make('applications_count')
                     ->label(fn () => __('admin.applications_count'))
                     ->counts('applications')

@@ -94,11 +94,16 @@ class CompanyInfolist
                                     ->extraAttributes(['dir' => 'ltr'])
                                     ->visible(fn ($record): bool => filled($record->user_id))
                                     ->placeholder('-'),
+                                TextEntry::make('candidate_applications_count')
+                                    ->label(fn () => __('admin.candidate_submitted_requests'))
+                                    ->state(fn ($record) => $record->applications()->where('initiated_by', 'candidate')->count())
+                                    ->badge()
+                                    ->color('info'),
                                 TextEntry::make('applications_count')
                                     ->label(fn () => __('admin.applications_count'))
                                     ->state(fn ($record) => $record->applications()->count())
                                     ->badge()
-                                    ->color('info'),
+                                    ->color('success'),
                                 TextEntry::make('created_at')
                                     ->label(fn () => __('admin.added_at'))
                                     ->since()

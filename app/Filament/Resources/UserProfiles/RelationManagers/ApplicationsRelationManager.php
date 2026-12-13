@@ -11,6 +11,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 
@@ -22,7 +23,7 @@ class ApplicationsRelationManager extends RelationManager
 
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
-        return __('admin.applications');
+        return __('admin.company_requests_title');
     }
 
     public function isReadOnly(): bool
@@ -33,7 +34,7 @@ class ApplicationsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->heading(fn () => __('admin.applications'))
+            ->heading(fn () => __('admin.company_requests_title'))
             ->description(fn () => __('admin.sec_candidate_requests_desc'))
             ->emptyStateHeading(fn () => __('admin.no_applications_heading'))
             ->defaultSort('created_at', 'desc')
@@ -46,6 +47,7 @@ class ApplicationsRelationManager extends RelationManager
                     ->searchable(),
                 TextColumn::make('company.company_name')
                     ->label(fn () => __('admin.company'))
+                    ->description(fn ($record) => $record->company?->user?->phone ?: $record->company?->country?->name)
                     ->badge()
                     ->color('primary')
                     ->url(fn ($record): ?string => $record->company_id
@@ -87,6 +89,22 @@ class ApplicationsRelationManager extends RelationManager
                     ->label(fn () => __('admin.request_date'))
                     ->since()
                     ->tooltip(fn ($record) => $record->created_at?->format('Y-m-d H:i')),
+            ])
+            ->filters([
+                SelectFilter::make('initiated_by')
+                    ->label(fn () => __('admin.initiated_by'))
+                    ->options([
+                        'candidate' => __('admin.initiated_by_candidate'),
+                        'company'   => __('admin.initiated_by_company'),
+                    ]),
+                SelectFilter::make('status')
+                    ->label(fn () => __('admin.status'))
+                    ->options([
+                        'pending'   => __('admin.status_waiting'),
+                        'accepted'  => __('admin.status_accepted'),
+                        'rejected'  => __('admin.status_rejected'),
+                        'completed' => __('admin.status_completed'),
+                    ]),
             ])
             ->recordActions([
                 Action::make('change_status')
