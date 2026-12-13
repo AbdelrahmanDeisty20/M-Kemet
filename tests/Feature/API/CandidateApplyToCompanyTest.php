@@ -11,7 +11,6 @@ use App\Models\Gender;
 use App\Models\Profession;
 use App\Models\User;
 use App\Models\UserProfile;
-use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -104,26 +103,6 @@ class CandidateApplyToCompanyTest extends TestCase
         ]);
     }
 
-    private function seedAllRequiredDocumentsAndVideo(bool $approved = true): void
-    {
-        foreach (UserProfile::REQUIRED_DOCUMENT_TYPES as $type) {
-            Document::create([
-                'user_id'       => $this->candidateUser->id,
-                'document_type' => $type,
-                'file_path'     => "documents/{$type}s/sample.jpg",
-                'disk'          => $type === 'personal_photo' ? 'public' : 'private',
-                'is_approved'   => $approved,
-            ]);
-        }
-
-        Video::create([
-            'user_id'          => $this->candidateUser->id,
-            'video_path'       => 'videos/intro.mp4',
-            'duration_seconds' => 40,
-            'status'           => $approved ? 'approved' : 'pending',
-        ]);
-    }
-
     public function test_route_permissions_and_renamed_my_applications_endpoint(): void
     {
         // Unauthenticated blocked
@@ -150,114 +129,81 @@ class CandidateApplyToCompanyTest extends TestCase
             ->assertStatus(404);
     }
 
-    public function test_candidate_blocked_when_profile_or_any_document_or_video_is_pending_missing_or_rejected(): void
+    public function test_candidate_blocked_when_profile_is_pending_or_rejected(): void
     {
-        // 1. Approved profile with NO documents or video -> 403 + can_apply = false
-        $this->actingAs($this->candidateUser, 'sanctum')
+        $token = $this->candidateUser->createToken('auth_token')->plainTextToken;
+
+        // 1. Pending profile -> can_apply = false & apply returns 403
+        $this->candidateProfile->update(['status' => 'pending']);
+
+        $this->withToken($token)
             ->getJson('/api/candidate/my-document')
             ->assertOk()
             ->assertJsonPath('data.profile.can_apply', false)
-            ->assertJsonPath('data.profile.approval_status', 'approved');
+            ->assertJsonPath('data.profile.approval_status', 'pending');
 
-        $this->actingAs($this->candidateUser, 'sanctum')
+        $this->withHeader('Accept-Language', 'ar')
+            ->withToken($token)
             ->postJson("/api/candidate/companies/{$this->company->id}/apply")
             ->assertStatus(403)
             ->assertJsonPath('status', false)
-            ->assertJsonPath('message', __('messages.candidateApplicationNotApproved'));
+            ->assertJsonPath('message', 'لا يمكنك إرسال بياناتك للشركة إلا بعد مراجعة واعتماد ملفك من الإدارة');
 
-        // 2. Seed all 4 documents + video, then test each gate failure
-        $this->seedAllRequiredDocumentsAndVideo(true);
-
-        // Missing video -> 403
-        $video = Video::where('user_id', $this->candidateUser->id)->first();
-        $video->update(['status' => 'pending']);
-        $this->actingAs($this->candidateUser, 'sanctum')
-            ->postJson("/api/candidate/companies/{$this->company->id}/apply")
-            ->assertStatus(403)
-            ->assertJsonPath('message', __('messages.candidateApplicationNotApproved'));
-
-        // Video rejected -> 403 rejected message (also verify Arabic localization header)
-        $video->update(['status' => 'rejected', 'rejection_reason' => 'صوت غير واضح']);
-        $this->withHeader('Accept-Language', 'ar')
-            ->actingAs($this->candidateUser, 'sanctum')
-            ->postJson("/api/candidate/companies/{$this->company->id}/apply")
-            ->assertStatus(403)
-            ->assertJsonPath('message', 'لا يمكنك إرسال بياناتك للشركة لأن ملفك أو بعض مستنداتك مرفوضة، يرجى تعديلها وانتظار الاعتماد');
-        $video->update(['status' => 'approved', 'rejection_reason' => null]);
-
-        // One required document unapproved -> 403 (in English)
-        $cvDoc = Document::where('user_id', $this->candidateUser->id)->where('document_type', 'cv')->first();
-        $cvDoc->update(['is_approved' => false]);
-        $this->withHeader('Accept-Language', 'en')
-            ->actingAs($this->candidateUser, 'sanctum')
-            ->postJson("/api/candidate/companies/{$this->company->id}/apply")
-            ->assertStatus(403)
-            ->assertJsonPath('message', 'You cannot send your details to a company until your profile, all required documents, and intro video are approved by the administration');
-
-        // One required document rejected -> 403 rejected message
-        $cvDoc->update(['rejection_reason' => 'ملف تالف']);
-        $this->withHeader('Accept-Language', 'en')
-            ->actingAs($this->candidateUser, 'sanctum')
-            ->postJson("/api/candidate/companies/{$this->company->id}/apply")
-            ->assertStatus(403)
-            ->assertJsonPath('message', 'You cannot send your details to a company because your profile or some documents were rejected. Please update them and wait for approval');
-        $cvDoc->update(['is_approved' => true, 'rejection_reason' => null]);
-
-        // One required document missing -> 403
-        $cvDoc->delete();
-        $this->actingAs($this->candidateUser, 'sanctum')
-            ->postJson("/api/candidate/companies/{$this->company->id}/apply")
-            ->assertStatus(403)
-            ->assertJsonPath('message', __('messages.candidateApplicationNotApproved'));
-        Document::create([
-            'user_id'       => $this->candidateUser->id,
-            'document_type' => 'cv',
-            'file_path'     => 'documents/cvs/sample.jpg',
-            'disk'          => 'private',
-            'is_approved'   => true,
-        ]);
-
-        // Profile rejected -> 403 rejected message
+        // 2. Rejected profile -> can_apply = false & apply returns 403 rejected message
         $this->candidateProfile->update(['status' => 'rejected', 'rejection_reason' => 'بيانات غير مكتملة']);
-        $this->actingAs($this->candidateUser, 'sanctum')
+
+        $this->withHeader('Accept-Language', 'en')
+            ->withToken($token)
             ->getJson('/api/candidate/my-document')
             ->assertOk()
             ->assertJsonPath('data.profile.can_apply', false)
             ->assertJsonPath('data.profile.approval_status', 'rejected')
             ->assertJsonPath('data.profile.rejection_reason', 'بيانات غير مكتملة');
 
-        $this->actingAs($this->candidateUser, 'sanctum')
+        $this->withHeader('Accept-Language', 'en')
+            ->withToken($token)
             ->postJson("/api/candidate/companies/{$this->company->id}/apply")
             ->assertStatus(403)
-            ->assertJsonPath('message', __('messages.candidateApplicationRejected'));
+            ->assertJsonPath('status', false)
+            ->assertJsonPath('message', 'You cannot send your details to a company because your profile was rejected. Please update your details and wait for approval');
 
         $this->assertDatabaseCount('applications', 0);
     }
 
-    public function test_approved_candidate_can_apply_prevents_duplicates_and_updates_company_and_my_applications(): void
+    public function test_approved_candidate_without_all_four_docs_can_apply_prevents_duplicates_and_sets_has_applied_via_bearer(): void
     {
-        $this->seedAllRequiredDocumentsAndVideo(true);
+        // Only national_id uploaded (no passport, no cv, no photo, no video), profile is approved
+        Document::create([
+            'user_id'       => $this->candidateUser->id,
+            'document_type' => 'national_id',
+            'file_path'     => 'documents/national_ids/sample.jpg',
+            'disk'          => 'private',
+            'is_approved'   => false,
+        ]);
 
-        // Before applying: can_apply = true and companies return has_applied = false
-        $this->actingAs($this->candidateUser, 'sanctum')
+        $token = $this->candidateUser->createToken('auth_token')->plainTextToken;
+
+        // Before applying: can_apply = true (because profile status is approved) and has_applied = false
+        $this->withToken($token)
             ->getJson('/api/candidate/my-document')
             ->assertOk()
-            ->assertJsonPath('data.profile.can_apply', true);
+            ->assertJsonPath('data.profile.can_apply', true)
+            ->assertJsonPath('data.profile.approval_status', 'approved');
 
-        $listBefore = $this->actingAs($this->candidateUser, 'sanctum')
+        $listBefore = $this->withToken($token)
             ->getJson('/api/companies')
             ->assertOk();
         $companiesBefore = collect($listBefore->json('data'))->keyBy('id');
         $this->assertFalse($companiesBefore[$this->company->id]['has_applied']);
         $this->assertFalse($companiesBefore[$this->secondCompany->id]['has_applied']);
 
-        $this->actingAs($this->candidateUser, 'sanctum')
+        $this->withToken($token)
             ->getJson("/api/companies/{$this->company->id}")
             ->assertOk()
             ->assertJsonPath('data.has_applied', false);
 
-        // Candidate submits application to company 1
-        $applyRes = $this->actingAs($this->candidateUser, 'sanctum')
+        // Candidate submits application to company 1 with Bearer token
+        $applyRes = $this->withToken($token)
             ->postJson("/api/candidate/companies/{$this->company->id}/apply", [
                 'notes' => 'متاح للبدء فوراً',
             ]);
@@ -286,28 +232,37 @@ class CandidateApplyToCompanyTest extends TestCase
             'type'    => 'contact_request',
         ]);
 
-        // After applying: has_applied is true for company 1, false for company 2
-        $listAfter = $this->actingAs($this->candidateUser, 'sanctum')
+        // After applying: has_applied is true for company 1, false for company 2 using Authorization: Bearer token
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+        $listAfter = $this->withToken($token)
             ->getJson('/api/companies')
             ->assertOk();
         $companiesAfter = collect($listAfter->json('data'))->keyBy('id');
         $this->assertTrue($companiesAfter[$this->company->id]['has_applied']);
         $this->assertFalse($companiesAfter[$this->secondCompany->id]['has_applied']);
 
-        $this->actingAs($this->candidateUser, 'sanctum')
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+        $this->withToken($token)
             ->getJson("/api/companies/{$this->company->id}")
             ->assertOk()
             ->assertJsonPath('data.has_applied', true);
 
+        // Guest request without Bearer token returns has_applied = false
+        $this->withoutToken();
+        \Illuminate\Support\Facades\Auth::forgetGuards();
+        $this->getJson("/api/companies/{$this->company->id}")
+            ->assertOk()
+            ->assertJsonPath('data.has_applied', false);
+
         // My applications returns the submitted application
-        $this->actingAs($this->candidateUser, 'sanctum')
+        $this->withToken($token)
             ->getJson('/api/candidate/my-applications')
             ->assertOk()
             ->assertJsonPath('data.0.initiated_by', 'candidate')
             ->assertJsonPath('data.0.company.name', 'شركة الدلتا الهندسية');
 
         // Duplicate apply to the SAME company is blocked with 409
-        $this->actingAs($this->candidateUser, 'sanctum')
+        $this->withToken($token)
             ->postJson("/api/candidate/companies/{$this->company->id}/apply")
             ->assertStatus(409)
             ->assertJsonPath('status', false)
@@ -323,7 +278,7 @@ class CandidateApplyToCompanyTest extends TestCase
             'status'               => 'pending',
         ]);
 
-        $this->actingAs($this->candidateUser, 'sanctum')
+        $this->withToken($token)
             ->postJson("/api/candidate/companies/{$this->secondCompany->id}/apply")
             ->assertStatus(409)
             ->assertJsonPath('status', false)

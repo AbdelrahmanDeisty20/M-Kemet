@@ -103,12 +103,13 @@ class CompanyService
         $appliedIds = Application::where('candidate_profile_id', $profileId)
             ->whereIn('company_id', $companies->pluck('id'))
             ->pluck('company_id')
+            ->map(fn ($id) => (int) $id)
             ->all();
 
         $appliedMap = array_flip($appliedIds);
 
         foreach ($companies as $company) {
-            $company->setAttribute('has_applied', isset($appliedMap[$company->id]));
+            $company->setAttribute('has_applied', isset($appliedMap[(int) $company->id]));
         }
     }
 }

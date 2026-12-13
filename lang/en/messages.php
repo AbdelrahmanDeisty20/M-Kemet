@@ -53,8 +53,8 @@ return [
     'candidateNotApproved'         => 'Cannot send contact request to this job seeker because their account is not approved (pending or rejected)',
     'candidateAppliedSuccessfully'  => 'Your approved profile and documents have been sent to the company successfully',
     'candidateAlreadyApplied'       => 'An application or contact request already exists with this company',
-    'candidateApplicationNotApproved' => 'You cannot send your details to a company until your profile, all required documents, and intro video are approved by the administration',
-    'candidateApplicationRejected'    => 'You cannot send your details to a company because your profile or some documents were rejected. Please update them and wait for approval',
+    'candidateApplicationNotApproved' => 'You cannot send your details to a company until your profile is approved by the administration',
+    'candidateApplicationRejected'    => 'You cannot send your details to a company because your profile was rejected. Please update your details and wait for approval',
     'search_keyword_required'       => 'Search keyword is required (e.g., name, profession, or skill)',
     'filter_option_required'        => 'At least one filter criterion is required (e.g., country, profession, gender, or passport status)',
 

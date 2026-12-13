@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "e7a9c310-6f2d-4c8a-9b14-5d3e7f8a9c01",
     "name": "Candidate Apply to Company",
-    "description": "Postman Collection مخصصة للجزء الجديد فقط: تقديم الباحث عن عمل ببياناته ومستنداته المعتمدة إلى شركة.\n\n=== تسلسل الاختبار في Flutter / Postman ===\n1. ضع auth_token لحساب باحث عن عمل في متغيرات الكوليكشن (يمكنك الحصول عليه من Auth.postman_collection.json).\n2. افحص أهلية التقديم عبر GET /api/candidate/my-document (الحقل can_apply).\n3. اعرض الشركات عبر GET /api/companies أو تفاصيل شركة عبر GET /api/companies/{id} لمراقبة حقل has_applied.\n4. نفّذ التقديم عبر POST /api/candidate/companies/{id}/apply (يُشترط اعتماد الملف + الـ 4 مستندات + الفيديو، ويمنع التكرار بكود 409).\n5. استعرض طلبات الباحث عبر المسار المحدّث GET /api/candidate/my-applications.\n\n=== الإعدادات ===\n- غيّر {{base_url}} بين المحلي (http://127.0.0.1:8000) والحي (https://m-kemet.aqarmousa.com).\n- غيّر {{lang}} بين ar و en لتبديل لغة الرسائل عبر Accept-Language.",
+    "description": "Postman Collection مخصصة للجزء الجديد فقط: تقديم الباحث عن عمل ببياناته إلى شركة.\n\n=== تسلسل الاختبار في Flutter / Postman ===\n1. ضع auth_token لحساب باحث عن عمل في متغيرات الكوليكشن (يمكنك الحصول عليه من Auth.postman_collection.json).\n2. افحص أهلية التقديم عبر GET /api/candidate/my-document (يكون can_apply = true بمجرد اعتماد حالة الملف status/approval_status = approved).\n3. اعرض الشركات عبر GET /api/companies أو تفاصيل شركة عبر GET /api/companies/{id} لمراقبة حقل has_applied.\n4. نفّذ التقديم عبر POST /api/candidate/companies/{id}/apply (يسمح طالما الملف approved، ويرجع 403 إذا كان pending أو rejected، و409 لمنع التكرار).\n5. استعرض طلبات الباحث عبر المسار المحدّث GET /api/candidate/my-applications.\n\n=== الإعدادات ===\n- غيّر {{base_url}} بين المحلي (http://127.0.0.1:8000) والحي (https://m-kemet.aqarmousa.com).\n- غيّر {{lang}} بين ar و en لتبديل لغة الرسائل عبر Accept-Language.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -56,7 +56,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "candidate", "my-document"]
             },
-            "description": "جلب ملف الباحث مع الحقول الجديدة:\n- data.profile.can_apply (boolean): يكون true فقط إذا كان status = approved + جميع المستندات الأربعة (personal_photo, national_id, passport, cv) معتمدة + الفيديو التعريفي مرفوع ومعتمد.\n- data.profile.approval_status: (approved | pending | rejected).\n- data.profile.rejection_reason: سبب الرفض العام إن وجد."
+            "description": "جلب ملف الباحث مع الحقول الجديدة:\n- data.profile.can_apply (boolean): يكون true بمجرد أن تكون حالة الملف status / approval_status = approved (وfalse إذا كانت pending أو rejected).\n- data.profile.approval_status: (approved | pending | rejected).\n- data.profile.rejection_reason: سبب الرفض العام إن وجد."
           },
           "response": []
         },
@@ -123,7 +123,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "candidate", "companies", "{{company_id}}", "apply"]
             },
-            "description": "إرسال ملف الباحث وبياناته المعتمدة إلى الشركة المطلوبة (notes اختياري بحد أقصى 1000 حرف).\n\nالاستجابات المتوقعة:\n- 201 Created: تم الإرسال بنجاح (initiated_by = candidate، status = pending، ويُرسل إشعار للشركة والإدارة).\n- 403 Forbidden: إذا كان ملف الباحث أو أي من المستندات الأربعة أو الفيديو مرفوضاً أو قيد المراجعة أو ناقصاً، أو إذا لم يكن الحساب من نوع candidate.\n- 404 Not Found: إذا كانت الشركة غير موجودة أو غير معتمدة.\n- 409 Conflict: لمنع التكرار إذا كان للباحث طلب مسجل مسبقاً مع نفس الشركة (سواء قدّم هو أو تواصلت معه الشركة)."
+            "description": "إرسال ملف الباحث وبياناته إلى الشركة المطلوبة (notes اختياري بحد أقصى 1000 حرف).\n\nالاستجابات المتوقعة:\n- 201 Created: تم الإرسال بنجاح عندما تكون حالة الملف approved (initiated_by = candidate، status = pending، ويُرسل إشعار للشركة والإدارة).\n- 403 Forbidden: إذا كانت حالة الملف pending أو rejected (أو إذا لم يكن الحساب من نوع candidate).\n- 404 Not Found: إذا كانت الشركة غير موجودة أو غير معتمدة.\n- 409 Conflict: لمنع التكرار إذا كان للباحث طلب مسجل مسبقاً مع نفس الشركة (سواء قدّم هو أو تواصلت معه الشركة)."
           },
           "response": []
         },

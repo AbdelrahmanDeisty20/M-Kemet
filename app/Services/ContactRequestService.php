@@ -176,9 +176,7 @@ class ContactRequestService
             return $this->notFoundResponse(__('messages.notFound'));
         }
 
-        $candidateProfile = $candidateUser->candidateProfile()
-            ->with(['documents', 'video'])
-            ->first();
+        $candidateProfile = $candidateUser->candidateProfile()->first();
         if (! $candidateProfile) {
             return $this->errorResponse(__('messages.candidateApplicationNotApproved'), 403);
         }
