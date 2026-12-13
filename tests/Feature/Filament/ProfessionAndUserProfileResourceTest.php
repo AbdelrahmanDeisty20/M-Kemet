@@ -359,13 +359,22 @@ class ProfessionAndUserProfileResourceTest extends TestCase
             'status'  => 'pending',
         ]);
 
-        // 1. Without any uploaded documents or video: approve_all is disabled & EditUserProfile rejects approved status
+        // 1. Without any uploaded documents or video: approve_all & reject_partial are disabled, and EditUserProfile rejects both approved & rejected
         Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
-            ->assertActionDisabled('approve_all');
+            ->assertActionDisabled('approve_all')
+            ->assertActionDisabled('reject_partial');
 
         Livewire::test(EditUserProfile::class, ['record' => $profile->getRouteKey()])
             ->fillForm([
                 'status' => 'approved',
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['status']);
+
+        Livewire::test(EditUserProfile::class, ['record' => $profile->getRouteKey()])
+            ->fillForm([
+                'status'           => 'rejected',
+                'rejection_reason' => 'لا توجد ملفات',
             ])
             ->call('save')
             ->assertHasFormErrors(['status']);
@@ -404,9 +413,10 @@ class ProfessionAndUserProfileResourceTest extends TestCase
         $this->assertStringContainsString('الهوية الوطنية', $latestData['body']);
         $this->assertStringContainsString('الفيديو التعريفي', $latestData['body']);
 
-        // 3. Now that files exist, approve_all is enabled and succeeds
+        // 3. Now that files exist, both approve_all and reject_partial are enabled and approve_all succeeds
         Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
             ->assertActionEnabled('approve_all')
+            ->assertActionEnabled('reject_partial')
             ->callAction('approve_all')
             ->assertRedirect();
 

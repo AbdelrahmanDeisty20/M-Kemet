@@ -337,6 +337,8 @@ return [
     'reopen_review_action'        => 'إعادة للمراجعة',
     'reopen_review_success'       => 'تمت إعادة الملف لحالة قيد المراجعة.',
     'cannot_approve_without_files'=> 'لا يمكن اعتماد ملف الباحث قبل رفع مستندات أو فيديو تعريفي له أولاً.',
+    'cannot_reject_without_files' => 'لا يمكن رفض ملف الباحث قبل رفع مستندات أو فيديو تعريفي له أولاً.',
+    'cannot_decide_without_files' => 'لا يمكن اعتماد أو رفض ملف الباحث قبل رفع مستندات أو فيديو تعريفي له أولاً.',
     'password_candidate_create_helper' => 'اختياري: إذا تُرك فارغاً يتم إنشاء كلمة مرور تلقائياً',
     'password_edit_helper'        => 'اتركه فارغاً للإبقاء على كلمة المرور الحالية',
 

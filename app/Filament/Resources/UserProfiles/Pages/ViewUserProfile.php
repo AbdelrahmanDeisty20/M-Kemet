@@ -66,16 +66,7 @@ class ViewUserProfile extends ViewRecord
                     $profile = $this->getRecord();
                     $user = $profile->user;
 
-                    if (!$user) {
-                        return;
-                    }
-
-                    if (! $profile->hasUploadedFiles()) {
-                        Notification::make()
-                            ->title(__('admin.cannot_approve_without_files'))
-                            ->danger()
-                            ->send();
-
+                    if (!$user || ! $this->ensureHasUploadedFiles($profile, 'admin.cannot_approve_without_files')) {
                         return;
                     }
 
@@ -122,6 +113,10 @@ class ViewUserProfile extends ViewRecord
                 ->label(fn () => __('admin.review_reject_action'))
                 ->color('gray')
                 ->outlined()
+                ->disabled(fn (): bool => ! ($this->getRecord()?->hasUploadedFiles() ?? false))
+                ->tooltip(fn (): ?string => ($this->getRecord()?->hasUploadedFiles() ?? false)
+                    ? null
+                    : __('admin.cannot_reject_without_files'))
                 ->modalHeading(fn () => __('admin.reject_partial_heading'))
                 ->modalDescription(fn () => __('admin.reject_partial_desc'))
                 ->visible(fn () => filled($this->getRecord()?->user_id) && !in_array($this->getRecord()?->status, ['approved', 'rejected'], true))
@@ -177,7 +172,7 @@ class ViewUserProfile extends ViewRecord
                     $profile = $this->getRecord();
                     $user = $profile->user;
 
-                    if (!$user) {
+                    if (!$user || ! $this->ensureHasUploadedFiles($profile, 'admin.cannot_reject_without_files')) {
                         return;
                     }
 
@@ -315,5 +310,22 @@ class ViewUserProfile extends ViewRecord
                 ->color('gray')
                 ->outlined(),
         ];
+    }
+
+    /**
+     * Ensure the candidate has uploaded at least one document or video before applying a review decision.
+     */
+    protected function ensureHasUploadedFiles(UserProfile $profile, string $errorKey): bool
+    {
+        if ($profile->hasUploadedFiles()) {
+            return true;
+        }
+
+        Notification::make()
+            ->title(__($errorKey))
+            ->danger()
+            ->send();
+
+        return false;
     }
 }

@@ -337,6 +337,8 @@ return [
     'reopen_review_action'        => 'Reopen for Review',
     'reopen_review_success'       => 'Profile moved back to pending review.',
     'cannot_approve_without_files'=> 'Cannot approve this candidate profile before they upload at least one document or intro video.',
+    'cannot_reject_without_files' => 'Cannot reject this candidate profile before they upload at least one document or intro video.',
+    'cannot_decide_without_files' => 'Cannot approve or reject this candidate profile before they upload at least one document or intro video.',
     'password_candidate_create_helper' => 'Optional: auto-generated if left blank',
     'password_edit_helper'        => 'Leave blank to keep the current password',
 
