@@ -26,6 +26,7 @@ class CreateUserProfile extends CreateRecord
                 'is_notify'  => true,
                 'password'   => filled($data['user_password'] ?? null) ? $data['user_password'] : Str::random(16),
             ]);
+            $user->forceFill(['email_verified_at' => now()])->save();
 
             unset($data['user_name'], $data['user_phone'], $data['user_email'], $data['user_password']);
             $data['user_id'] = $user->id;

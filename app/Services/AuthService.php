@@ -215,9 +215,9 @@ class AuthService
             return $this->errorResponse(__('messages.userSuspended'), 403);
         }
 
-        // if (is_null($user->email_verified_at)) {
-        //     return $this->errorResponse(__('messages.userPendingVerification'), 403);
-        // }
+        if (is_null($user->email_verified_at)) {
+            return $this->errorResponse(__('messages.userPendingVerification'), 403);
+        }
 
         $authToken = $user->createToken('auth_token')->plainTextToken;
         $plainRefreshToken = Str::random(64);

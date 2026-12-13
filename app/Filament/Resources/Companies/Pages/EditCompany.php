@@ -63,6 +63,7 @@ class EditCompany extends EditRecord
                     'is_notify'  => true,
                     'password'   => filled($data['user_password'] ?? null) ? $data['user_password'] : Str::random(16),
                 ]);
+                $user->forceFill(['email_verified_at' => now()])->save();
                 $data['user_id'] = $user->id;
             }
 

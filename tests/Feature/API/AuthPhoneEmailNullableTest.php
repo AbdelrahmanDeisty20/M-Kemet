@@ -32,6 +32,16 @@ class AuthPhoneEmailNullableTest extends TestCase
         $this->assertNotNull($emailOnlyCandidate);
         $this->assertNull($emailOnlyCandidate->phone);
 
+        // Unverified account receives 403 userPendingVerification
+        $this->postJson('/api/login', [
+            'email'    => 'ali.only@example.com',
+            'password' => 'password123',
+        ])->assertStatus(403)
+            ->assertJsonPath('status', false)
+            ->assertJsonPath('message', __('messages.userPendingVerification'));
+
+        $emailOnlyCandidate->forceFill(['email_verified_at' => now()])->save();
+
         // Login via email when phone is null
         $this->postJson('/api/login', [
             'email'    => 'ali.only@example.com',
@@ -58,6 +68,8 @@ class AuthPhoneEmailNullableTest extends TestCase
         $phoneOnlyCandidate = User::where('phone', '+201088888881')->first();
         $this->assertNotNull($phoneOnlyCandidate);
         $this->assertNull($phoneOnlyCandidate->email);
+
+        $phoneOnlyCandidate->forceFill(['email_verified_at' => now()])->save();
 
         // Login via phone
         $this->postJson('/api/login', [

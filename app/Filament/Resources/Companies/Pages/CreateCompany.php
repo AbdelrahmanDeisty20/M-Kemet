@@ -25,6 +25,7 @@ class CreateCompany extends CreateRecord
                 'is_notify'  => true,
                 'password'   => $data['user_password'],
             ]);
+            $user->forceFill(['email_verified_at' => now()])->save();
 
             unset($data['user_name'], $data['user_phone'], $data['user_email'], $data['user_password']);
             $data['user_id'] = $user->id;
