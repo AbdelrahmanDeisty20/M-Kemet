@@ -52,7 +52,8 @@ class AuthService
             \App\Services\AdminNotificationService::notifyNewUserRegistered($user);
 
             return $this->successResponse([
-                'user'    => new CompanyRegisterResource($user->load(['company.profession', 'company.country'])),
+                'user'        => new CompanyRegisterResource($user->load(['company.profession', 'company.country'])),
+                'is_verified' => (int) !is_null($user->email_verified_at),
             ], __('messages.accountCreatedSuccessfully'), 201);
         });
     }
@@ -98,7 +99,8 @@ class AuthService
             \App\Services\AdminNotificationService::notifyNewUserRegistered($user);
 
             return $this->successResponse([
-                'user' => new CandidateRegisterResource($user->load('country', 'candidateProfile.genderRelation')),  
+                'user'        => new CandidateRegisterResource($user->load('country', 'candidateProfile.genderRelation')),
+                'is_verified' => (int) !is_null($user->email_verified_at),
             ], __('messages.accountCreatedSuccessfully'), 201);
         });
     }
@@ -149,6 +151,7 @@ class AuthService
 
         return $this->successResponse([
             'user'          => new UserResource($user),
+            'is_verified'   => (int) !is_null($user->email_verified_at),
             'auth_token'    => $authToken,
             'refresh_token' => $plainRefreshToken,
         ], __('messages.otpVerifiedSuccessfully'));
@@ -232,6 +235,7 @@ class AuthService
 
         return $this->successResponse([
             'user'          => new UserResource($user),
+            'is_verified'   => (int) !is_null($user->email_verified_at),
             'auth_token'    => $authToken,
             'refresh_token' => $plainRefreshToken,
         ], __('messages.operationSuccessful'));
@@ -280,7 +284,8 @@ class AuthService
         $user = Auth::user();
 
         return $this->successResponse([
-            'user'    => new UserResource($user),
+            'user'        => new UserResource($user),
+            'is_verified' => (int) !is_null($user->email_verified_at),
         ], __('messages.profileSuccessFully'));
     }
 

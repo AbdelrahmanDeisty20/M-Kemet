@@ -15,11 +15,12 @@ class CompanyRegisterResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'company' => new CompanyInfoResource($this->whenLoaded('company')),
-            'status'       => $this->status,
-            'phone'        => $this->phone,
-            'email'        => $this->email,
-            'user_type'    => $this->user_type,
+            'company'     => new CompanyInfoResource($this->whenLoaded('company')),
+            'status'      => $this->status,
+            'phone'       => $this->phone,
+            'email'       => $this->email,
+            'user_type'   => $this->user_type,
+            'is_verified' => (int) !is_null($this->email_verified_at),
         ];
     }
 }

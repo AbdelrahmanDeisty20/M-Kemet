@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\API;
 
+use App\Mail\OtpMail;
 use App\Models\Country;
 use App\Models\Gender;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class AuthPhoneEmailNullableTest extends TestCase
@@ -17,16 +19,20 @@ class AuthPhoneEmailNullableTest extends TestCase
         $country = Country::create(['name_ar' => 'مصر', 'name_en' => 'Egypt', 'code' => 'EG']);
         $gender = Gender::create(['name_ar' => 'ذكر', 'name_en' => 'Male', 'code' => 'male']);
 
-        // 1. Candidate registers with email only (phone = null)
-        $this->postJson('/api/register/candidate', [
-            'name'                  => 'علي كريم',
-            'email'                 => 'ali.only@example.com',
-            'password'              => 'password123',
-            'password_confirmation' => 'password123',
-            'current_country_id'    => $country->id,
-            'birth_date'            => '1998-05-10',
-            'gender_id'             => $gender->id,
-        ])->assertStatus(201);
+        // 1. Candidate registers with email only (phone = null) in Arabic -> is_verified = 0
+        $this->withHeader('Accept-Language', 'ar')
+            ->postJson('/api/register/candidate', [
+                'name'                  => 'علي كريم',
+                'email'                 => 'ali.only@example.com',
+                'password'              => 'password123',
+                'password_confirmation' => 'password123',
+                'current_country_id'    => $country->id,
+                'birth_date'            => '1998-05-10',
+                'gender_id'             => $gender->id,
+            ])->assertStatus(201)
+            ->assertJsonPath('message', 'تم إنشاء الحساب بنجاح، يرجى تفعيل الحساب عبر رمز التحقق (OTP).')
+            ->assertJsonPath('data.is_verified', 0)
+            ->assertJsonPath('data.user.is_verified', 0);
 
         $emailOnlyCandidate = User::where('email', 'ali.only@example.com')->first();
         $this->assertNotNull($emailOnlyCandidate);
@@ -42,11 +48,20 @@ class AuthPhoneEmailNullableTest extends TestCase
 
         $emailOnlyCandidate->forceFill(['email_verified_at' => now()])->save();
 
-        // Login via email when phone is null
-        $this->postJson('/api/login', [
+        // Login via email when phone is null -> is_verified = 1
+        $loginRes = $this->postJson('/api/login', [
             'email'    => 'ali.only@example.com',
             'password' => 'password123',
-        ])->assertOk()->assertJsonPath('status', true);
+        ])->assertOk()
+            ->assertJsonPath('status', true)
+            ->assertJsonPath('data.is_verified', 1)
+            ->assertJsonPath('data.user.is_verified', 1);
+
+        $this->withToken($loginRes->json('data.auth_token'))
+            ->getJson('/api/profile')
+            ->assertOk()
+            ->assertJsonPath('data.is_verified', 1)
+            ->assertJsonPath('data.user.is_verified', 1);
 
         // Login via 'login' field using email also works
         $this->postJson('/api/login', [
@@ -77,17 +92,36 @@ class AuthPhoneEmailNullableTest extends TestCase
             'password' => 'password123',
         ])->assertOk();
 
-        // 3. Company registers with email only (phone = null)
-        $this->postJson('/api/register/company', [
-            'company_name'          => 'شركة النخبة',
-            'email'                 => 'company@example.com',
-            'password'              => 'password123',
-            'password_confirmation' => 'password123',
-        ])->assertStatus(201);
+        // 3. Company registers with email only (phone = null) in English -> is_verified = 0 then 1 after OTP
+        Mail::fake();
+        $this->withHeader('Accept-Language', 'en')
+            ->postJson('/api/register/company', [
+                'company_name'          => 'شركة النخبة',
+                'email'                 => 'company@example.com',
+                'password'              => 'password123',
+                'password_confirmation' => 'password123',
+            ])->assertStatus(201)
+            ->assertJsonPath('message', 'Account created successfully. Please verify your account using the OTP code.')
+            ->assertJsonPath('data.is_verified', 0)
+            ->assertJsonPath('data.user.is_verified', 0);
 
         $companyUser = User::where('email', 'company@example.com')->first();
         $this->assertNotNull($companyUser);
         $this->assertNull($companyUser->phone);
+
+        $this->postJson('/api/resend-otp', ['email' => 'company@example.com'])->assertOk();
+        $otpCode = null;
+        Mail::assertQueued(OtpMail::class, function (OtpMail $mail) use (&$otpCode) {
+            $otpCode = $mail->code;
+            return true;
+        });
+
+        $this->postJson('/api/verify-otp', [
+            'email' => 'company@example.com',
+            'code'  => $otpCode,
+        ])->assertOk()
+            ->assertJsonPath('data.is_verified', 1)
+            ->assertJsonPath('data.user.is_verified', 1);
 
         // 4. Registering with neither phone nor email fails validation
         $this->postJson('/api/register/candidate', [

@@ -18,7 +18,7 @@ return [
     'companiesFetchedSuccessfully'        => 'تم جلب الشركات بنجاح',
 
     // Authentication Messages
-    'accountCreatedSuccessfully'     => 'تم إنشاء الحساب بنجاح.',
+    'accountCreatedSuccessfully'     => 'تم إنشاء الحساب بنجاح، يرجى تفعيل الحساب عبر رمز التحقق (OTP).',
     'otpVerifiedSuccessfully'        => 'تم تفعيل الحساب وتسجيل الدخول بنجاح',
     'otp_invalid'                    => 'رمز التحقق غير صحيح أو غير موجود',
     'otp_expired'                    => 'انتهت صلاحية رمز التحقق، يرجى طلب رمز جديد',
