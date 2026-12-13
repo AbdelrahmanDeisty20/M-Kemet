@@ -53,6 +53,14 @@ class ApplicationsRelationManager extends RelationManager
                         : null)
                     ->placeholder('-')
                     ->searchable(),
+                TextColumn::make('initiated_by')
+                    ->label(fn () => __('admin.initiated_by'))
+                    ->badge()
+                    ->default('company')
+                    ->color(fn (?string $state): string => $state === 'candidate' ? 'info' : 'primary')
+                    ->formatStateUsing(fn (?string $state): string => $state === 'candidate'
+                        ? __('admin.initiated_by_candidate')
+                        : __('admin.initiated_by_company')),
                 TextColumn::make('status')
                     ->label(fn () => __('admin.request_status'))
                     ->badge()

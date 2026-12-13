@@ -198,8 +198,15 @@ class AdminNotificationService
 
         $notesText = !empty($application->notes) ? $application->notes : 'لا يوجد ملاحظات';
 
-        $title = 'طلب تواصل جديد من شركة لمرشح 💼';
-        $body = "🏢 الشركة: {$companyName} (📱 هاتف: {$companyPhone})\n"
+        $isCandidateInitiated = ($application->initiated_by ?? 'company') === 'candidate';
+        $title = $isCandidateInitiated
+            ? 'طلب تقديم جديد من باحث عن عمل لشركة 📩'
+            : 'طلب تواصل جديد من شركة لمرشح 💼';
+        $body = $isCandidateInitiated
+            ? "👤 الباحث عن العمل: {$candidateName} (📱 هاتف: {$candidatePhone})\n"
+              . "🏢 الشركة المستلمة: {$companyName} (📱 هاتف: {$companyPhone})\n"
+              . "📝 الملاحظات: {$notesText}"
+            : "🏢 الشركة: {$companyName} (📱 هاتف: {$companyPhone})\n"
               . "👤 الباحث عن العمل: {$candidateName} (📱 هاتف: {$candidatePhone})\n"
               . "📝 الملاحظات: {$notesText}";
 

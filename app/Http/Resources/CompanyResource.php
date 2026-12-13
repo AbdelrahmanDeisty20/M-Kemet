@@ -27,6 +27,7 @@ class CompanyResource extends JsonResource
             'country'       => new CountryResource($this->whenLoaded('country')),
             'city'          => $this->city,
             'address'       => $this->address,
+            'has_applied'   => (bool) ($this->resource->getAttribute('has_applied') ?? false),
             'created_at'    => $this->created_at?->toIso8601String(),
         ];
     }

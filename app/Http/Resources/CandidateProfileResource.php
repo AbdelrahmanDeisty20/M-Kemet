@@ -14,6 +14,8 @@ class CandidateProfileResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $eligibility = $this->eligibilityForCompanyApplication();
+
         return [
             'id'                     => $this->id,
             'user_id'                => $this->user_id,
@@ -40,6 +42,9 @@ class CandidateProfileResource extends JsonResource
             'documents'              => DocumentResource::collection($this->whenLoaded('documents')),
             'video'                  => new VideoResource($this->whenLoaded('video')),
             'status'                 => $this->status,
+            'approval_status'        => $this->status,
+            'rejection_reason'       => $this->rejection_reason,
+            'can_apply'              => $eligibility['eligible'],
         ];
     }
 }

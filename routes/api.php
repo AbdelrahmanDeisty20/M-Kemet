@@ -88,7 +88,6 @@ Route::middleware([SetLocale::class])->group(function () {
         // مسارات طلبات التواصل / التوظيف (Contact Requests / Applications)
         Route::post('/job-seekers/{id}/contact-request', [ContactRequestController::class, 'store']);
         Route::get('/company/contact-requests', [ContactRequestController::class, 'companyRequests']);
-        Route::get('/candidate/contact-requests', [ContactRequestController::class, 'candidateRequests']);
 
         // مسارات خاصة بحسابات الشركات (Company / Employer Routes)
         // middleware('company') يمنع الباحثين عن العمل من الوصول لهذه المسارات
@@ -97,13 +96,15 @@ Route::middleware([SetLocale::class])->group(function () {
             Route::get('/my-requests', [ContactRequestController::class, 'companyRequests']);
         });
 
-        // مسارات تكميل ملف الباحث عن عمل (Candidate Profile Completion)
+        // مسارات تكميل ملف الباحث عن عمل والتقديم للشركات (Candidate Profile & Applications)
         // middleware('candidate') يمنع الشركات من الوصول لهذه المسارات
         Route::prefix('candidate')->middleware('candidate')->group(function () {
             Route::get('/my-document', [CandidateProfileController::class, 'show']);
             Route::put('/update-document', [CandidateProfileController::class, 'update']);
             Route::post('/documents', [CandidateProfileController::class, 'uploadDocument']);
             Route::post('/video', [CandidateProfileController::class, 'uploadVideo']);
+            Route::post('/companies/{id}/apply', [ContactRequestController::class, 'applyToCompany']);
+            Route::get('/my-applications', [ContactRequestController::class, 'candidateRequests']);
             Route::get('/documents/{document}/file', [DocumentController::class, 'viewFile'])
                 ->name('documents.file');
         });

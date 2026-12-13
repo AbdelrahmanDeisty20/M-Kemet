@@ -37,6 +37,14 @@ class ApplicationsTable
                     ->sortable()
                     ->badge()
                     ->color('info'),
+                TextColumn::make('initiated_by')
+                    ->label(fn () => __('admin.initiated_by'))
+                    ->badge()
+                    ->default('company')
+                    ->color(fn (?string $state): string => $state === 'candidate' ? 'info' : 'primary')
+                    ->formatStateUsing(fn (?string $state): string => $state === 'candidate'
+                        ? __('admin.initiated_by_candidate')
+                        : __('admin.initiated_by_company')),
                 TextColumn::make('status')
                     ->label(fn () => __('admin.request_status'))
                     ->badge()
@@ -72,6 +80,12 @@ class ApplicationsTable
                         'accepted'  => __('admin.status_accepted'),
                         'rejected'  => __('admin.status_rejected'),
                         'completed' => __('admin.status_completed'),
+                    ]),
+                SelectFilter::make('initiated_by')
+                    ->label(fn () => __('admin.initiated_by'))
+                    ->options([
+                        'company'   => __('admin.initiated_by_company'),
+                        'candidate' => __('admin.initiated_by_candidate'),
                     ]),
                 SelectFilter::make('company_id')
                     ->label(fn () => __('admin.company'))

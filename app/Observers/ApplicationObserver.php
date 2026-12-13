@@ -16,11 +16,36 @@ class ApplicationObserver
         $application->loadMissing(['company.user', 'candidateProfile.user']);
 
         $companyName   = $application->company?->company_name ?? 'شركة';
+        $companyUser   = $application->company?->user;
         $candidateUser = $application->candidateProfile?->user;
+        $candidateName = $candidateUser?->name ?? 'باحث عن عمل';
+        $initiatedBy   = $application->initiated_by ?? 'company';
+
+        /** @var NotificationService $notificationService */
+        $notificationService = app(NotificationService::class);
+
+        if ($initiatedBy === 'candidate') {
+            if ($companyUser) {
+                $notificationService->sendAppNotification(
+                    $companyUser->id,
+                    'طلب تقديم جديد من باحث عن عمل 📩',
+                    'New Candidate Application 📩',
+                    "قام الباحث عن العمل ({$candidateName}) بإرسال ملفه وبياناته المعتمدة لشركتكم (كود الطلب: {$application->code}).",
+                    "Candidate ({$candidateName}) submitted their approved profile to your company (Code: {$application->code}).",
+                    'contact_request',
+                    [
+                        'application_id' => $application->id,
+                        'code'           => $application->code,
+                        'initiated_by'   => 'candidate',
+                        'status'         => $application->status,
+                    ]
+                );
+            }
+
+            return;
+        }
 
         if ($candidateUser) {
-            /** @var NotificationService $notificationService */
-            $notificationService = app(NotificationService::class);
             $notificationService->sendAppNotification(
                 $candidateUser->id,
                 'طلب تواصل جديد 📩',
@@ -31,6 +56,7 @@ class ApplicationObserver
                 [
                     'application_id' => $application->id,
                     'code'           => $application->code,
+                    'initiated_by'   => 'company',
                     'status'         => $application->status,
                 ]
             );

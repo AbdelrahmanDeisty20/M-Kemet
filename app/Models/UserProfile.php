@@ -11,6 +11,13 @@ use Carbon\Carbon;
 
 class UserProfile extends Model
 {
+    public const REQUIRED_DOCUMENT_TYPES = [
+        'personal_photo',
+        'national_id',
+        'passport',
+        'cv',
+    ];
+
     protected $fillable = [
         'user_id',
         'birth_date',
@@ -163,5 +170,72 @@ class UserProfile extends Model
         }
 
         return $query;
+    }
+
+    /**
+     * Evaluate whether this candidate profile satisfies all approval gates
+     * required to submit their profile and files to a company.
+     *
+     * @return array{eligible: bool, reason_key: ?string, missing_documents: array<int, string>, unapproved_documents: array<int, string>}
+     */
+    public function eligibilityForCompanyApplication(): array
+    {
+        $this->loadMissing(['documents', 'video']);
+
+        $docsByType     = $this->documents->keyBy('document_type');
+        $missingDocs    = [];
+        $unapprovedDocs = [];
+        $hasRejectedDoc = false;
+
+        foreach (self::REQUIRED_DOCUMENT_TYPES as $type) {
+            $doc = $docsByType->get($type);
+            if (! $doc) {
+                $missingDocs[] = $type;
+                continue;
+            }
+
+            if (! $doc->is_approved) {
+                $unapprovedDocs[] = $type;
+                if (filled($doc->rejection_reason)) {
+                    $hasRejectedDoc = true;
+                }
+            }
+        }
+
+        $video           = $this->video;
+        $videoMissing    = ! $video;
+        $videoRejected   = $video && ($video->status === 'rejected' || filled($video->rejection_reason));
+        $videoUnapproved = $video && $video->status !== 'approved';
+
+        if ($this->status === 'rejected' || $hasRejectedDoc || $videoRejected) {
+            return [
+                'eligible'             => false,
+                'reason_key'           => 'messages.candidateApplicationRejected',
+                'missing_documents'    => $missingDocs,
+                'unapproved_documents' => $unapprovedDocs,
+            ];
+        }
+
+        if (
+            $this->status !== 'approved'
+            || ! empty($missingDocs)
+            || ! empty($unapprovedDocs)
+            || $videoMissing
+            || $videoUnapproved
+        ) {
+            return [
+                'eligible'             => false,
+                'reason_key'           => 'messages.candidateApplicationNotApproved',
+                'missing_documents'    => $missingDocs,
+                'unapproved_documents' => $unapprovedDocs,
+            ];
+        }
+
+        return [
+            'eligible'             => true,
+            'reason_key'           => null,
+            'missing_documents'    => [],
+            'unapproved_documents' => [],
+        ];
     }
 }

@@ -54,7 +54,7 @@ class ContactRequestController extends Controller
     }
 
     /**
-     * عرض قائمة طلبات التواصل الواردة للباحث عن عمل
+     * عرض قائمة طلبات التواصل والتقديم الخاصة بالباحث عن عمل
      */
     public function candidateRequests(Request $request): JsonResponse
     {
@@ -68,5 +68,30 @@ class ContactRequestController extends Controller
         }
 
         return $this->contactRequestService->getCandidateRequests($authUser, $request);
+    }
+
+    /**
+     * تقديم الباحث عن عمل ببياناته ومستنداته المعتمدة إلى شركة
+     */
+    public function applyToCompany(Request $request, string $id): JsonResponse
+    {
+        $authUser = Auth::guard('sanctum')->user();
+        if (!$authUser) {
+            return response()->json([
+                'status'  => false,
+                'message' => __('messages.unauthenticated'),
+                'data'    => [],
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        return $this->contactRequestService->applyCandidateToCompany(
+            $authUser,
+            $id,
+            $validated['notes'] ?? null
+        );
     }
 }

@@ -342,6 +342,9 @@ return [
     'reject_request_action'       => 'رفض الطلب',
     'request_accepted_badge'      => 'تم القبول',
     'no_applications_heading'     => 'لا توجد طلبات تواصل حتى الآن',
+    'initiated_by'                => 'مصدر الطلب',
+    'initiated_by_company'        => 'من شركة',
+    'initiated_by_candidate'      => 'من باحث عن عمل',
 
     // Notification Types
     'notif_type_general'                => 'تنبيه عام',

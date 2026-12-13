@@ -342,6 +342,9 @@ return [
     'reject_request_action'       => 'Reject Request',
     'request_accepted_badge'      => 'Accepted',
     'no_applications_heading'     => 'No contact requests yet',
+    'initiated_by'                => 'Request Source',
+    'initiated_by_company'        => 'From Company',
+    'initiated_by_candidate'      => 'From Job Seeker',
 
     // Notification Types
     'notif_type_general'                => 'General',

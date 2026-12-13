@@ -9,7 +9,11 @@ use Illuminate\Support\Str;
 
 class Application extends Model
 {
-    protected $fillable = ['code', 'company_id', 'candidate_profile_id', 'status', 'notes'];
+    protected $fillable = ['code', 'company_id', 'candidate_profile_id', 'initiated_by', 'status', 'notes'];
+
+    protected $attributes = [
+        'initiated_by' => 'company',
+    ];
 
     protected static function booted(): void
     {

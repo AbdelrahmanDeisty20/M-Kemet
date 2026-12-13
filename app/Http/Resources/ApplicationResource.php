@@ -22,14 +22,15 @@ class ApplicationResource extends JsonResource
         };
 
         return [
-            'id'                   => $this->id,
-            'code'                 => $this->code,
-            'company'              => new CompanyInfoResource($this->whenLoaded('company')),
-            'candidate'            => new JobSeekerCardResource($this->whenLoaded('candidateProfile')),
-            'status'               => $this->status,
-            'status_label'         => $statusLabel,
-            'notes'                => $this->notes,
-            'created_at'           => $this->created_at?->toIso8601String(),
+            'id'           => $this->id,
+            'code'         => $this->code,
+            'initiated_by' => $this->initiated_by ?? 'company',
+            'company'      => new CompanyInfoResource($this->whenLoaded('company')),
+            'candidate'    => new JobSeekerCardResource($this->whenLoaded('candidateProfile')),
+            'status'       => $this->status,
+            'status_label' => $statusLabel,
+            'notes'        => $this->notes,
+            'created_at'   => $this->created_at?->toIso8601String(),
         ];
     }
 }

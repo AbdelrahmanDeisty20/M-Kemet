@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Http\Resources\CompanyResource;
+use App\Models\Application;
 use App\Models\Company;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CompanyService
 {
@@ -45,6 +47,8 @@ class CompanyService
         $perPage = min(max(1, (int) $request->input('per_page', 10)), 100);
         $companies = $query->latest()->paginate($perPage);
 
+        $this->attachHasAppliedFlag($companies->getCollection());
+
         return $this->paginated(
             CompanyResource::class,
             $companies,
@@ -70,9 +74,41 @@ class CompanyService
             return $this->notFoundResponse(__('messages.notFound'));
         }
 
+        $this->attachHasAppliedFlag(collect([$company]));
+
         return $this->successResponse(
             new CompanyResource($company),
             __('messages.companiesFetchedSuccessfully')
         );
+    }
+
+    /**
+     * Mark whether the authenticated candidate already has an application/request with each company.
+     */
+    protected function attachHasAppliedFlag($companies): void
+    {
+        $authUser = Auth::guard('sanctum')->user();
+        $profileId = ($authUser && $authUser->isCandidate())
+            ? $authUser->candidateProfile()->value('id')
+            : null;
+
+        if (! $profileId || $companies->isEmpty()) {
+            foreach ($companies as $company) {
+                $company->setAttribute('has_applied', false);
+            }
+
+            return;
+        }
+
+        $appliedIds = Application::where('candidate_profile_id', $profileId)
+            ->whereIn('company_id', $companies->pluck('id'))
+            ->pluck('company_id')
+            ->all();
+
+        $appliedMap = array_flip($appliedIds);
+
+        foreach ($companies as $company) {
+            $company->setAttribute('has_applied', isset($appliedMap[$company->id]));
+        }
     }
 }

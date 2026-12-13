@@ -25,6 +25,14 @@ class ApplicationInfolist
                             ->color('warning')
                             ->copyable()
                             ->extraAttributes(['dir' => 'ltr']),
+                        TextEntry::make('initiated_by')
+                            ->label(fn () => __('admin.initiated_by'))
+                            ->badge()
+                            ->default('company')
+                            ->color(fn (?string $state): string => $state === 'candidate' ? 'info' : 'primary')
+                            ->formatStateUsing(fn (?string $state): string => $state === 'candidate'
+                                ? __('admin.initiated_by_candidate')
+                                : __('admin.initiated_by_company')),
                         TextEntry::make('status')
                             ->label(fn () => __('admin.request_status'))
                             ->badge()
