@@ -20,7 +20,7 @@ class CompanyRegisterResource extends JsonResource
             'phone'       => $this->phone,
             'email'       => $this->email,
             'user_type'   => $this->user_type,
-            'is_verified' => (int) !is_null($this->email_verified_at),
+            'is_verified' => (int) $this->isVerifiedAccount(),
         ];
     }
 }

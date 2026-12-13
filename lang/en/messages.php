@@ -19,6 +19,7 @@ return [
 
     // Authentication Messages
     'accountCreatedSuccessfully'     => 'Account created successfully. Please verify your account using the OTP code.',
+    'accountCreatedReadyToLogin'     => 'Account created successfully. You can now log in.',
     'otpVerifiedSuccessfully'        => 'Account activated and logged in successfully',
     'otp_invalid'                    => 'The verification code is invalid or missing',
     'otp_expired'                    => 'The verification code has expired. Please request a new code.',

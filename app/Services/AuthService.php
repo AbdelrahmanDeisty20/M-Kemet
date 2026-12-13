@@ -29,11 +29,38 @@ class AuthService
     use ApiResponse;
 
     /**
+     * توليد رمز تفعيل الحساب وإرساله عبر البريد الإلكتروني عند توفره
+     */
+    protected function issueRegisterOtp(User $user): void
+    {
+        if (blank($user->email)) {
+            return;
+        }
+
+        Otp::where('email', $user->email)
+            ->where('type', 'register')
+            ->delete();
+
+        $code = (string) random_int(100000, 999999);
+
+        Otp::create([
+            'user_id'    => $user->id,
+            'email'      => $user->email,
+            'phone'      => $user->phone,
+            'code'       => Hash::make($code),
+            'type'       => 'register',
+            'expires_at' => now()->addMinutes(5),
+        ]);
+
+        Mail::to($user->email)->queue(new OtpMail($code, $user->display_name));
+    }
+
+    /**
      * تسجيل حساب جديد وتوليد رمز OTP (العام / الشركات)
      */
     public function register(array $data): JsonResponse
     {
-        return DB::transaction(function () use ($data) {
+        $user = DB::transaction(function () use ($data) {
             $user = User::create([
                 'email'     => filled($data['email'] ?? null) ? $data['email'] : null,
                 'phone'     => filled($data['phone'] ?? null) ? $data['phone'] : null,
@@ -42,20 +69,30 @@ class AuthService
                 'status'    => 'active',
             ]);
 
-            $company = Company::create([
+            Company::create([
                 'user_id'      => $user->id,
                 'company_name' => $data['company_name'] ?? $data['name'],
                 'status'       => 'approved',
             ]);
 
+            $user->load(['company.profession', 'company.country']);
+
             // إرسال إشعار للأدمن بتسجيل شركة جديدة
             \App\Services\AdminNotificationService::notifyNewUserRegistered($user);
 
-            return $this->successResponse([
-                'user'        => new CompanyRegisterResource($user->load(['company.profession', 'company.country'])),
-                'is_verified' => (int) !is_null($user->email_verified_at),
-            ], __('messages.accountCreatedSuccessfully'), 201);
+            return $user;
         });
+
+        $this->issueRegisterOtp($user);
+
+        $message = $user->isVerifiedAccount()
+            ? __('messages.accountCreatedReadyToLogin')
+            : __('messages.accountCreatedSuccessfully');
+
+        return $this->successResponse([
+            'user'        => new CompanyRegisterResource($user),
+            'is_verified' => (int) $user->isVerifiedAccount(),
+        ], $message, 201);
     }
 
     /**
@@ -63,7 +100,7 @@ class AuthService
      */
     public function registerCandidate(array $data): JsonResponse
     {
-        return DB::transaction(function () use ($data) {
+        $user = DB::transaction(function () use ($data) {
             $user = User::create([
                 'name'       => $data['name'],
                 'email'      => filled($data['email'] ?? null) ? $data['email'] : null,
@@ -77,7 +114,7 @@ class AuthService
             $gender = Gender::find($data['gender_id']);
 
             // إنشاء ملف الباحث عن عمل
-            $profile = UserProfile::create([
+            UserProfile::create([
                 'user_id'            => $user->id,
                 'current_country_id' => $data['current_country_id'],
                 'birth_date'         => $data['birth_date'],
@@ -95,14 +132,24 @@ class AuthService
                 'updated_at' => now(),
             ]);
 
+            $user->load('country', 'candidateProfile.genderRelation');
+
             // إرسال إشعار للأدمن بتسجيل باحث عن عمل جديد
             \App\Services\AdminNotificationService::notifyNewUserRegistered($user);
 
-            return $this->successResponse([
-                'user'        => new CandidateRegisterResource($user->load('country', 'candidateProfile.genderRelation')),
-                'is_verified' => (int) !is_null($user->email_verified_at),
-            ], __('messages.accountCreatedSuccessfully'), 201);
+            return $user;
         });
+
+        $this->issueRegisterOtp($user);
+
+        $message = $user->isVerifiedAccount()
+            ? __('messages.accountCreatedReadyToLogin')
+            : __('messages.accountCreatedSuccessfully');
+
+        return $this->successResponse([
+            'user'        => new CandidateRegisterResource($user),
+            'is_verified' => (int) $user->isVerifiedAccount(),
+        ], $message, 201);
     }
 
     /**
@@ -151,7 +198,7 @@ class AuthService
 
         return $this->successResponse([
             'user'          => new UserResource($user),
-            'is_verified'   => (int) !is_null($user->email_verified_at),
+            'is_verified'   => (int) $user->isVerifiedAccount(),
             'auth_token'    => $authToken,
             'refresh_token' => $plainRefreshToken,
         ], __('messages.otpVerifiedSuccessfully'));
@@ -177,20 +224,7 @@ class AuthService
             return $this->errorResponse(__('messages.userAlreadyActive'), 400);
         }
 
-        Otp::where('email', $data['email'])->where('type', 'register')->delete();
-
-        $code = (string) random_int(100000, 999999);
-
-        Otp::create([
-            'user_id'    => $user->id,
-            'email'      => $user->email,
-            'phone'      => $user->phone,
-            'code'       => Hash::make($code),
-            'type'       => 'register',
-            'expires_at' => now()->addMinutes(5),
-        ]);
-
-        Mail::to($user->email)->queue(new OtpMail($code, $user->display_name));
+        $this->issueRegisterOtp($user);
 
         return $this->successResponse(null, __('messages.otpResentSuccessfully'));
     }
@@ -218,7 +252,7 @@ class AuthService
             return $this->errorResponse(__('messages.userSuspended'), 403);
         }
 
-        if (is_null($user->email_verified_at)) {
+        if (! $user->isVerifiedAccount()) {
             return $this->errorResponse(__('messages.userPendingVerification'), 403);
         }
 
@@ -235,7 +269,7 @@ class AuthService
 
         return $this->successResponse([
             'user'          => new UserResource($user),
-            'is_verified'   => (int) !is_null($user->email_verified_at),
+            'is_verified'   => (int) $user->isVerifiedAccount(),
             'auth_token'    => $authToken,
             'refresh_token' => $plainRefreshToken,
         ], __('messages.operationSuccessful'));
@@ -285,7 +319,7 @@ class AuthService
 
         return $this->successResponse([
             'user'        => new UserResource($user),
-            'is_verified' => (int) !is_null($user->email_verified_at),
+            'is_verified' => (int) $user->isVerifiedAccount(),
         ], __('messages.profileSuccessFully'));
     }
 

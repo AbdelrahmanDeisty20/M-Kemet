@@ -183,4 +183,13 @@ class User extends Authenticatable
     {
         return $this->user_type === 'company';
     }
+
+    /**
+     * Determine whether the account has satisfied email OTP verification.
+     * Accounts registered without an email address are not gated by email OTP.
+     */
+    public function isVerifiedAccount(): bool
+    {
+        return blank($this->email) || ! is_null($this->email_verified_at);
+    }
 }

@@ -13,7 +13,7 @@ class CandidateRegisterResource extends JsonResource
             'name'            => $this->name,
             'phone'           => $this->phone,
             'user_type'       => $this->user_type,
-            'is_verified'     => (int) !is_null($this->email_verified_at),
+            'is_verified'     => (int) $this->isVerifiedAccount(),
             'current_country' => new CountryResource($this->whenLoaded('country')),
             'gender'          => new GenderResource($this->candidateProfile?->genderRelation),
         ];

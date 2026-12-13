@@ -19,6 +19,7 @@ return [
 
     // Authentication Messages
     'accountCreatedSuccessfully'     => 'تم إنشاء الحساب بنجاح، يرجى تفعيل الحساب عبر رمز التحقق (OTP).',
+    'accountCreatedReadyToLogin'     => 'تم إنشاء الحساب بنجاح، يمكنك تسجيل الدخول الآن.',
     'otpVerifiedSuccessfully'        => 'تم تفعيل الحساب وتسجيل الدخول بنجاح',
     'otp_invalid'                    => 'رمز التحقق غير صحيح أو غير موجود',
     'otp_expired'                    => 'انتهت صلاحية رمز التحقق، يرجى طلب رمز جديد',
