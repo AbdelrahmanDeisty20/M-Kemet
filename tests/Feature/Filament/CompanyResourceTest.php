@@ -53,7 +53,7 @@ class CompanyResourceTest extends TestCase
         $this->assertSame('varchar', Schema::getColumnType('companies', 'age'));
     }
 
-    public function test_can_create_company_with_inline_user_and_string_age_range_via_filament(): void
+    public function test_can_create_company_without_user_account_and_it_appears_in_api_endpoints(): void
     {
         $profession = Profession::create([
             'title_ar' => 'مهندس مدني',
@@ -74,7 +74,7 @@ class CompanyResourceTest extends TestCase
             ->assertSee('الراتب')
             ->assertSee('السن')
             ->assertSee('الدولة')
-            ->assertSee('بيانات حساب دخول الشركة')
+            ->assertDontSee('بيانات حساب دخول الشركة')
             ->assertDontSee('الحساب المرتبط')
             ->assertDontSee('المستخدم المسؤول')
             ->assertDontSee('رقم السجل التجاري')
@@ -89,22 +89,16 @@ class CompanyResourceTest extends TestCase
                 'salary' => 8500,
                 'age' => 'من سن 20 الى سن 25',
                 'country_id' => $country->id,
-                'user_name' => 'مدير شركة النيل',
-                'user_phone' => '+201055566677',
-                'user_email' => 'nile@company.com',
-                'user_password' => 'companyPass123',
             ])
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $companyUser = User::where('phone', '+201055566677')->first();
-        $this->assertNotNull($companyUser);
-        $this->assertSame('company', $companyUser->user_type);
-        $this->assertSame('active', $companyUser->status);
-        $this->assertSame('nile@company.com', $companyUser->email);
+        $company = Company::where('company_name', 'شركة النيل للمقاولات')->firstOrFail();
 
+        $this->assertNull($company->user_id);
         $this->assertDatabaseHas('companies', [
-            'user_id' => $companyUser->id,
+            'id' => $company->id,
+            'user_id' => null,
             'company_name' => 'شركة النيل للمقاولات',
             'industry' => 'المقاولات',
             'profession_id' => $profession->id,
@@ -114,38 +108,20 @@ class CompanyResourceTest extends TestCase
             'status' => 'approved',
         ]);
 
-        // Newly created company can immediately log in via /api/login (phone or email)
-        $this->postJson('/api/login', [
-            'phone' => '+201055566677',
-            'password' => 'companyPass123',
-        ])->assertOk()->assertJsonPath('status', true);
+        // Newly created company with user_id = null immediately appears in /api/companies and /api/companies/{id}
+        $this->getJson('/api/companies', ['Accept-Language' => 'ar'])
+            ->assertOk()
+            ->assertJsonFragment([
+                'id' => $company->id,
+                'user_id' => null,
+                'company_name' => 'شركة النيل للمقاولات',
+            ]);
 
-        $this->postJson('/api/login', [
-            'email' => 'nile@company.com',
-            'password' => 'companyPass123',
-        ])->assertOk()->assertJsonPath('status', true);
-
-        // Creating a company with email only (phone = null)
-        Livewire::test(CreateCompany::class)
-            ->fillForm([
-                'company_name' => 'شركة البريد فقط',
-                'profession_id' => $profession->id,
-                'country_id' => $country->id,
-                'user_phone' => null,
-                'user_email' => 'emailonly@company.com',
-                'user_password' => 'emailPass123',
-            ])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        $emailOnlyUser = User::where('email', 'emailonly@company.com')->first();
-        $this->assertNotNull($emailOnlyUser);
-        $this->assertNull($emailOnlyUser->phone);
-
-        $this->postJson('/api/login', [
-            'email' => 'emailonly@company.com',
-            'password' => 'emailPass123',
-        ])->assertOk();
+        $this->getJson("/api/companies/{$company->id}", ['Accept-Language' => 'ar'])
+            ->assertOk()
+            ->assertJsonPath('data.id', $company->id)
+            ->assertJsonPath('data.user_id', null)
+            ->assertJsonPath('data.company_name', 'شركة النيل للمقاولات');
     }
 
     public function test_company_filament_list_view_and_edit_display_profession_salary_string_age_and_country(): void
