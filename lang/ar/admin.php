@@ -364,4 +364,12 @@ return [
     'sec_company_login_account_desc'    => 'يتم إنشاء حساب مستخدم مرتبط بالشركة مباشرة لتتمكن من تسجيل الدخول',
     'responsible_person_name'           => 'اسم المسؤول (اختياري)',
     'password_company_create_helper'    => 'كلمة المرور التي ستستخدمها الشركة لتسجيل الدخول',
+
+    // Candidate Document PDF Export
+    'download_as_pdf'                   => 'تحميل PDF',
+    'download_all_images_pdf'           => 'تحميل جميع الصور PDF',
+    'pdf_doc_sheet_title'               => 'مستندات الباحث عن عمل',
+    'pdf_single_doc_title'              => 'مستند الباحث عن عمل',
+    'no_images_for_pdf'                 => 'لا توجد صور مرفوعة لهذا الباحث لتحويلها إلى PDF.',
+    'pdf_image_unreadable'              => 'تعذر قراءة هذا الملف كصورة أو PDF صالح.',
 ];

@@ -364,4 +364,12 @@ return [
     'sec_company_login_account_desc'    => 'Creates a linked user account directly so the company can log in',
     'responsible_person_name'           => 'Contact Person Name (Optional)',
     'password_company_create_helper'    => 'Password used by the company to sign in',
+
+    // Candidate Document PDF Export
+    'download_as_pdf'                   => 'Download PDF',
+    'download_all_images_pdf'           => 'Download All Images (PDF)',
+    'pdf_doc_sheet_title'               => 'Candidate Image Documents',
+    'pdf_single_doc_title'              => 'Candidate Document',
+    'no_images_for_pdf'                 => 'No image documents are uploaded for this candidate to export as PDF.',
+    'pdf_image_unreadable'              => 'Unable to read this file as a valid image or PDF.',
 ];

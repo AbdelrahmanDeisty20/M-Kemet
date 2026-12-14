@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CandidateDocumentPdfController;
 use App\Http\Controllers\API\DocumentController;
 use App\Http\Controllers\API\MigrationController;
 use App\Models\Document;
@@ -65,6 +66,12 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 
         return response()->download($path, $filename);
     })->name('admin.documents.download');
+
+    Route::get('/documents/{document}/pdf', [CandidateDocumentPdfController::class, 'single'])
+        ->name('admin.documents.pdf');
+
+    Route::get('/user-profiles/{userProfile}/images-pdf', [CandidateDocumentPdfController::class, 'allImages'])
+        ->name('admin.user-profiles.images-pdf');
 
     Route::get('/videos/{video}/stream', function (Video $video) {
         $disk = 'public';

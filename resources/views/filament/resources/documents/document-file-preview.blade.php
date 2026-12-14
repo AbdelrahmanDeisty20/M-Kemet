@@ -21,6 +21,9 @@
             <a href="{{ $doc->admin_download_url }}" class="mk-media-btn-secondary">
                 {{ __('admin.download_image') }}
             </a>
+            <a href="{{ $doc->admin_pdf_url }}" class="mk-media-btn-secondary">
+                {{ __('admin.download_as_pdf') }}
+            </a>
         </div>
     @elseif($doc->is_pdf)
         <div class="mk-media-frame" style="text-align: start; display: flex; align-items: center; justify-content: space-between; gap: 12px;">

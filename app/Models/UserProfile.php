@@ -174,6 +174,21 @@ class UserProfile extends Model
     }
 
     /**
+     * Determine whether the candidate has at least one uploaded image document suitable for PDF export.
+     */
+    public function hasImageDocuments(): bool
+    {
+        $docs = $this->relationLoaded('documents')
+            ? $this->documents
+            : $this->documents()->get();
+
+        return $docs->contains(
+            fn (Document $doc): bool => $doc->is_image
+                && strtolower(pathinfo((string) $doc->file_path, PATHINFO_EXTENSION)) !== 'pdf'
+        );
+    }
+
+    /**
      * Evaluate whether this candidate profile is approved to apply to a company.
      *
      * @return array{eligible: bool, reason_key: ?string}

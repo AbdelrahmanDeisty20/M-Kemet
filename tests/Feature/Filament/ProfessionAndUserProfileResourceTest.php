@@ -471,4 +471,116 @@ class ProfessionAndUserProfileResourceTest extends TestCase
             ->assertActionVisible('reject_partial')
             ->assertActionDisabled('reject_partial');
     }
+
+    public function test_admin_can_download_single_image_and_all_candidate_images_as_pdf(): void
+    {
+        Storage::fake('public');
+        Storage::fake('private');
+
+        $candidate = User::create([
+            'name'      => 'طارق عبدالله',
+            'email'     => 'tarek_pdf@example.com',
+            'phone'     => '+201077776666',
+            'user_type' => 'candidate',
+            'status'    => 'active',
+            'password'  => bcrypt('password'),
+        ]);
+
+        $profile = UserProfile::create([
+            'user_id' => $candidate->id,
+            'status'  => 'pending',
+        ]);
+
+        // Empty candidate: batch PDF button is hidden and endpoint returns 404
+        $this->get("/admin/user-profiles/{$profile->id}")
+            ->assertOk()
+            ->assertDontSee('تحميل جميع الصور PDF');
+
+        $this->get("/admin/user-profiles/{$profile->id}/images-pdf")
+            ->assertNotFound();
+
+        // Store JPEG, WebP, and PDF CV documents across public & private disks
+        $photoPath = UploadedFile::fake()->image('photo.jpg', 120, 120)->store('documents/personal_photos', 'public');
+        $img = imagecreatetruecolor(80, 60);
+        ob_start();
+        imagewebp($img, null, 80);
+        $webpBytes = ob_get_clean();
+        imagedestroy($img);
+        $idPath = 'documents/national_ids/id_card.webp';
+        Storage::disk('private')->put($idPath, $webpBytes);
+
+        $cvPath = UploadedFile::fake()->create('cv.pdf', 30, 'application/pdf')->store('documents/cvs', 'private');
+
+        $photoDoc = Document::create([
+            'user_id'       => $candidate->id,
+            'document_type' => 'personal_photo',
+            'file_path'     => $photoPath,
+            'disk'          => 'public',
+            'is_approved'   => false,
+        ]);
+
+        $idDoc = Document::create([
+            'user_id'       => $candidate->id,
+            'document_type' => 'national_id',
+            'file_path'     => $idPath,
+            'disk'          => 'private',
+            'is_approved'   => false,
+        ]);
+
+        Document::create([
+            'user_id'       => $candidate->id,
+            'document_type' => 'cv',
+            'file_path'     => $cvPath,
+            'disk'          => 'private',
+            'is_approved'   => false,
+        ]);
+
+        // Candidate view renders single-image PDF link and batch "All Images PDF" button
+        $this->get("/admin/user-profiles/{$profile->id}")
+            ->assertOk()
+            ->assertSee('تحميل PDF')
+            ->assertSee('تحميل جميع الصور PDF')
+            ->assertSee(route('admin.documents.pdf', $photoDoc))
+            ->assertSee(route('admin.documents.pdf', $idDoc))
+            ->assertSee(route('admin.user-profiles.images-pdf', $profile));
+
+        // Rendered PDF template puts Arabic label right beside the image
+        $renderedHtml = view('pdf.candidate-documents', [
+            'isRtl'           => true,
+            'isBatch'         => true,
+            'candidateName'   => $candidate->name,
+            'candidatePhone'  => $candidate->phone,
+            'candidateEmail'  => $candidate->email,
+            'professionTitle' => null,
+            'items'           => [
+                ['label' => 'الصورة الشخصية', 'src' => '/tmp/photo.jpg'],
+                ['label' => 'الهوية الوطنية', 'src' => '/tmp/id.webp'],
+            ],
+        ])->render();
+        $this->assertStringContainsString('الصورة الشخصية:', $renderedHtml);
+        $this->assertStringContainsString('الهوية الوطنية:', $renderedHtml);
+
+        // Admin downloads single JPEG document as PDF
+        $singlePhotoPdf = $this->get("/admin/documents/{$photoDoc->id}/pdf");
+        $singlePhotoPdf->assertOk();
+        $this->assertSame('application/pdf', $singlePhotoPdf->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF-', $singlePhotoPdf->getContent());
+
+        // Admin downloads WebP private ID document converted cleanly to PDF
+        $singleIdPdf = $this->get("/admin/documents/{$idDoc->id}/pdf");
+        $singleIdPdf->assertOk();
+        $this->assertSame('application/pdf', $singleIdPdf->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF-', $singleIdPdf->getContent());
+
+        // Admin downloads all candidate images combined into one PDF
+        $batchPdf = $this->get("/admin/user-profiles/{$profile->id}/images-pdf");
+        $batchPdf->assertOk();
+        $this->assertSame('application/pdf', $batchPdf->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF-', $batchPdf->getContent());
+
+        // Non-admin user cannot download candidate PDFs
+        $this->actingAs($candidate, 'web');
+        $this->get("/admin/documents/{$photoDoc->id}/pdf")->assertForbidden();
+        $this->get("/admin/user-profiles/{$profile->id}/images-pdf")->assertForbidden();
+    }
 }

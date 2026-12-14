@@ -307,6 +307,15 @@ class UserProfileInfolist
                             ->description(fn () => __('admin.sec_documents_list_desc'))
                             ->icon('heroicon-o-document-text')
                             ->columnSpan(['default' => 1, 'lg' => 2])
+                            ->headerActions([
+                                Action::make('downloadAllImagesPdf')
+                                    ->label(fn () => __('admin.download_all_images_pdf'))
+                                    ->icon('heroicon-m-document-arrow-down')
+                                    ->color('primary')
+                                    ->outlined()
+                                    ->visible(fn (?UserProfile $record): bool => $record?->hasImageDocuments() ?? false)
+                                    ->url(fn (UserProfile $record): string => route('admin.user-profiles.images-pdf', $record)),
+                            ])
                             ->schema([
                                 TextEntry::make('no_documents_notice')
                                     ->hiddenLabel()

@@ -78,6 +78,15 @@ class Document extends Model
         return $this->secure_url;
     }
 
+    public function getAdminPdfUrlAttribute(): string
+    {
+        if (\Illuminate\Support\Facades\Route::has('admin.documents.pdf')) {
+            return route('admin.documents.pdf', $this->id);
+        }
+
+        return $this->admin_download_url;
+    }
+
     public function getIsImageAttribute(): bool
     {
         $ext = strtolower(pathinfo($this->file_path, PATHINFO_EXTENSION));
