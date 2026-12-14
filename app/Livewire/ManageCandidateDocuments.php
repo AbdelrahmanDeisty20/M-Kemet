@@ -146,6 +146,7 @@ class ManageCandidateDocuments extends Component
         $typeLabel = $document->document_type_name;
 
         \App\Filament\Resources\Documents\DocumentResource::deleteSingleDocument($document);
+        \App\Filament\Resources\Documents\DocumentResource::resetCandidateProfileToPendingIfNoFiles($this->user);
 
         unset($this->rejectionReasons[$documentId]);
         unset($this->editingReason[$documentId]);
@@ -164,6 +165,7 @@ class ManageCandidateDocuments extends Component
         if (!$this->user->video) return;
 
         \App\Filament\Resources\Documents\DocumentResource::deleteSingleVideo($this->user->video);
+        \App\Filament\Resources\Documents\DocumentResource::resetCandidateProfileToPendingIfNoFiles($this->user);
 
         $this->videoRejectionReason = null;
         $this->editingVideoReason = false;

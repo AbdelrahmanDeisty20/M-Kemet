@@ -91,12 +91,32 @@ class DocumentResource extends Resource
 
     public static function deleteUserDocuments(User $user): void
     {
-        foreach ($user->documents as $doc) {
+        foreach ($user->documents()->get() as $doc) {
             static::deleteSingleDocument($doc);
         }
 
-        if ($user->video) {
-            static::deleteSingleVideo($user->video);
+        if ($video = $user->video()->first()) {
+            static::deleteSingleVideo($video);
+        }
+
+        static::resetCandidateProfileToPendingIfNoFiles($user);
+    }
+
+    /**
+     * Reset a candidate profile back to pending review when all uploaded files have been removed.
+     */
+    public static function resetCandidateProfileToPendingIfNoFiles(User $user): void
+    {
+        if ($user->documents()->exists() || $user->video()->exists()) {
+            return;
+        }
+
+        $profile = $user->candidateProfile;
+        if ($profile && ($profile->status !== 'pending' || filled($profile->rejection_reason))) {
+            \App\Models\UserProfile::withoutEvents(fn () => $profile->update([
+                'status'           => 'pending',
+                'rejection_reason' => null,
+            ]));
         }
     }
 

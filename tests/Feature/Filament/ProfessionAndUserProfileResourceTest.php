@@ -446,5 +446,29 @@ class ProfessionAndUserProfileResourceTest extends TestCase
 
         // Total unread = 1 doc upload + 2 distinct contact requests = 3 (not 4+)
         $this->assertSame(3, $this->admin->unreadNotifications()->count());
+
+        // 5. Deleting all documents from an approved candidate resets status to pending,
+        // removes "تم قبوله", and restores approve_all / reject_partial in locked (disabled) state
+        Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->assertActionVisible('status_approved_badge')
+            ->assertActionHidden('approve_all')
+            ->assertActionHidden('reject_partial')
+            ->callAction('delete_documents')
+            ->assertRedirect();
+
+        $freshProfile = $profile->fresh();
+        $this->assertSame('pending', $freshProfile->status);
+        $this->assertNull($freshProfile->rejection_reason);
+        $this->assertFalse($freshProfile->hasUploadedFiles());
+
+        Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->assertActionHidden('status_approved_badge')
+            ->assertActionHidden('status_rejected_badge')
+            ->assertActionHidden('reopen_review')
+            ->assertActionHidden('delete_documents')
+            ->assertActionVisible('approve_all')
+            ->assertActionDisabled('approve_all')
+            ->assertActionVisible('reject_partial')
+            ->assertActionDisabled('reject_partial');
     }
 }

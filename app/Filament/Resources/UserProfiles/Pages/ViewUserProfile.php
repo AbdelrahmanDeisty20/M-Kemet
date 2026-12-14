@@ -283,6 +283,11 @@ class ViewUserProfile extends ViewRecord
                         $profile = $this->getRecord();
                         if ($profile->user) {
                             DocumentResource::deleteUserDocuments($profile->user);
+                        } elseif ($profile->status !== 'pending' || filled($profile->rejection_reason)) {
+                            UserProfile::withoutEvents(fn () => $profile->update([
+                                'status'           => 'pending',
+                                'rejection_reason' => null,
+                            ]));
                         }
 
                         Notification::make()
