@@ -372,4 +372,21 @@ return [
     'pdf_single_doc_title'              => 'مستند الباحث عن عمل',
     'no_images_for_pdf'                 => 'لا توجد صور مرفوعة لهذا الباحث لتحويلها إلى PDF.',
     'pdf_image_unreadable'              => 'تعذر قراءة هذا الملف كصورة أو PDF صالح.',
+
+    // Role User Assignment & Creation
+    'sec_role_users'                    => 'تعيين وإضافة مستخدمي الدور',
+    'sec_role_users_desc'               => 'اختر مستخدمين حاليين أو أضف مستخدمين جدد يحصلون تلقائياً على صلاحيات هذا الدور في لوحة التحكم.',
+    'assign_existing_users'             => 'تعيين مستخدمين حاليين للدور',
+    'assign_existing_users_placeholder' => 'اختر مستخدمين حاليين...',
+    'assign_existing_users_helper'      => 'يتم عرض حسابات الإدارة الحالية والمستخدمين الذين لديهم أدوار.',
+    'create_users_for_role'             => 'إضافة مستخدمين جدد لهذا الدور',
+    'add_new_user_to_role'              => 'إضافة مستخدم جديد للدور',
+    'phone_optional'                    => 'رقم الهاتف (اختياري)',
+    'role_assigned_users_count'         => 'المستخدمون المعينون',
+    'no_role_users_heading'             => 'لا يوجد مستخدمون معينون لهذا الدور بعد',
+    'assign_existing_user_action'       => 'تعيين مستخدم حالي',
+    'remove_from_role_action'           => 'إزالة من الدور',
+    'role_users_assigned_msg'           => 'تم تعيين المستخدمين للدور بنجاح',
+    'role_user_created_msg'             => 'تم إنشاء المستخدم ومنحه صلاحيات الدور بنجاح',
+    'role_user_removed_msg'             => 'تمت إزالة المستخدم من الدور بنجاح',
 ];

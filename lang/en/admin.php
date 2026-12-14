@@ -372,4 +372,21 @@ return [
     'pdf_single_doc_title'              => 'Candidate Document',
     'no_images_for_pdf'                 => 'No image documents are uploaded for this candidate to export as PDF.',
     'pdf_image_unreadable'              => 'Unable to read this file as a valid image or PDF.',
+
+    // Role User Assignment & Creation
+    'sec_role_users'                    => 'Assign & Create Role Users',
+    'sec_role_users_desc'               => 'Select existing dashboard users or create new users who automatically receive this role permissions.',
+    'assign_existing_users'             => 'Assign Existing Users',
+    'assign_existing_users_placeholder' => 'Select existing users...',
+    'assign_existing_users_helper'      => 'Lists existing admin accounts and users assigned to roles.',
+    'create_users_for_role'             => 'Create New Users for This Role',
+    'add_new_user_to_role'              => 'Add New User to Role',
+    'phone_optional'                    => 'Phone (Optional)',
+    'role_assigned_users_count'         => 'Assigned Users',
+    'no_role_users_heading'             => 'No users assigned to this role yet',
+    'assign_existing_user_action'       => 'Assign Existing User',
+    'remove_from_role_action'           => 'Remove from Role',
+    'role_users_assigned_msg'           => 'Users assigned to this role successfully.',
+    'role_user_created_msg'             => 'New dashboard user created and assigned to this role.',
+    'role_user_removed_msg'             => 'User removed from this role successfully.',
 ];
