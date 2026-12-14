@@ -92,7 +92,7 @@ class UsersRelationManager extends RelationManager
                             ->options(function (): array {
                                 /** @var Role $role */
                                 $role = $this->getOwnerRecord();
-                                $alreadyAssigned = $role->users()->pluck('users.id')->all();
+                                $alreadyAssigned = RoleResource::getRoleUserIds($role);
 
                                 return RoleResource::getAssignableUserOptions($role, $alreadyAssigned);
                             }),
@@ -102,11 +102,7 @@ class UsersRelationManager extends RelationManager
                         $role = $this->getOwnerRecord();
                         $users = User::whereIn('id', $data['user_ids'] ?? [])->get();
 
-                        foreach ($users as $user) {
-                            if (! $user->hasRole($role)) {
-                                $user->assignRole($role);
-                            }
-                        }
+                        RoleResource::assignUsersToRole($role, $users);
 
                         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
@@ -145,7 +141,7 @@ class UsersRelationManager extends RelationManager
                     ->action(function (User $record): void {
                         /** @var Role $role */
                         $role = $this->getOwnerRecord();
-                        $record->removeRole($role);
+                        RoleResource::removeUserFromRole($role, $record);
                         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
                         Notification::make()

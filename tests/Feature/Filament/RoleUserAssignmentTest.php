@@ -216,4 +216,49 @@ class RoleUserAssignmentTest extends TestCase
             ->assertOk()
             ->assertCanSeeTableRecords([$role]);
     }
+
+    public function test_roles_with_unconfigured_or_empty_guard_name_do_not_crash_on_view_edit_or_list(): void
+    {
+        $sanctumRole = Role::create(['name' => 'api_role', 'guard_name' => 'medo']);
+        $emptyGuardRole = Role::create(['name' => 'empty_guard_role', 'guard_name' => '']);
+
+        $this->get('/admin/shield/roles')->assertOk()->assertSee('medo');
+        $this->get("/admin/shield/roles/{$sanctumRole->id}")->assertOk()->assertSee('medo');
+        $this->get("/admin/shield/roles/{$sanctumRole->id}/edit")->assertOk()->assertSee('medo');
+        $this->get("/admin/shield/roles/{$emptyGuardRole->id}")->assertOk();
+        $this->get("/admin/shield/roles/{$emptyGuardRole->id}/edit")->assertOk();
+
+        // Arbitrary guard names like 'medo' are rejected on create
+        Livewire::test(CreateRole::class)
+            ->fillForm([
+                'name'       => 'invalid_guard_role',
+                'guard_name' => 'medo',
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['guard_name']);
+
+        // Editing a legacy 'medo' role normalizes guard_name to 'web' and saves cleanly
+        Livewire::test(EditRole::class, ['record' => $sanctumRole->getRouteKey()])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('web', $sanctumRole->fresh()->guard_name);
+
+        $admin = User::create([
+            'name'      => 'مستخدم حارس خاص',
+            'email'     => 'guard_user@example.com',
+            'phone'     => '+201000000199',
+            'user_type' => 'admin',
+            'status'    => 'active',
+            'password'  => bcrypt('password'),
+        ]);
+
+        Livewire::test(UsersRelationManager::class, [
+            'ownerRecord' => \App\Models\Role::findOrFail($emptyGuardRole->id),
+            'pageClass'   => ViewRole::class,
+        ])
+            ->callTableAction('assignExistingUser', data: ['user_ids' => [$admin->id]])
+            ->assertHasNoTableActionErrors()
+            ->assertCanSeeTableRecords([$admin]);
+    }
 }

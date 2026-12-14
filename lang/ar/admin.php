@@ -389,4 +389,7 @@ return [
     'role_users_assigned_msg'           => 'تم تعيين المستخدمين للدور بنجاح',
     'role_user_created_msg'             => 'تم إنشاء المستخدم ومنحه صلاحيات الدور بنجاح',
     'role_user_removed_msg'             => 'تمت إزالة المستخدم من الدور بنجاح',
+    'role_guard_label'                  => 'حارس المصادقة (Guard)',
+    'role_guard_helper'                 => 'ثابت على web فقط (نظام التحقق الخاص بلوحة التحكم).',
+    'role_guard_legacy_warning'         => 'تنبيه: هذا الدور محفوظ بقيمة قديمة (:current)، وبمجرد الحفظ سيتم تثبيته على web.',
 ];

@@ -40,6 +40,6 @@ class EditRole extends EditRecord
 
         // Clear inline creation repeater and refresh assigned user chips after saving
         $this->data['new_users'] = [];
-        $this->data['assigned_user_ids'] = $this->record->users()->pluck('users.id')->all();
+        $this->data['assigned_user_ids'] = RoleResource::getRoleUserIds($this->record);
     }
 }

@@ -57,6 +57,8 @@ trait HandlesRoleUsers
             ->filter(fn (mixed $permission): bool => is_string($permission) && filled($permission))
             ->unique();
 
+        $data['guard_name'] = 'web';
+
         if (Utils::isTenancyEnabled() && Arr::has($data, Utils::getTenantModelForeignKey()) && filled($data[Utils::getTenantModelForeignKey()])) {
             return Arr::only($data, ['name', 'guard_name', Utils::getTenantModelForeignKey()]);
         }
@@ -81,20 +83,18 @@ trait HandlesRoleUsers
             $role->syncPermissions($permissionModels);
 
             if ($syncExistingAssignments) {
-                $currentUserIds = $role->users()->pluck('users.id')->map(fn ($id) => (int) $id)->all();
+                $currentUserIds = RoleResource::getRoleUserIds($role);
                 $removedIds = array_diff($currentUserIds, $this->assignedUserIds);
 
                 if ($removedIds !== []) {
-                    User::whereIn('id', $removedIds)->get()->each(fn (User $user) => $user->removeRole($role));
+                    User::whereIn('id', $removedIds)->get()->each(
+                        fn (User $user) => RoleResource::removeUserFromRole($role, $user)
+                    );
                 }
             }
 
             if ($this->assignedUserIds !== []) {
-                User::whereIn('id', $this->assignedUserIds)->get()->each(function (User $user) use ($role): void {
-                    if (! $user->hasRole($role)) {
-                        $user->assignRole($role);
-                    }
-                });
+                RoleResource::assignUsersToRole($role, User::whereIn('id', $this->assignedUserIds)->get());
             }
 
             foreach ($this->newUsers as $newUserData) {

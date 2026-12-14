@@ -389,4 +389,7 @@ return [
     'role_users_assigned_msg'           => 'Users assigned to this role successfully.',
     'role_user_created_msg'             => 'New dashboard user created and assigned to this role.',
     'role_user_removed_msg'             => 'User removed from this role successfully.',
+    'role_guard_label'                  => 'Auth Guard',
+    'role_guard_helper'                 => 'Fixed to "web" only (used for dashboard authentication).',
+    'role_guard_legacy_warning'         => 'Warning: this role uses a legacy value (:current); saving will reset it to "web".',
 ];

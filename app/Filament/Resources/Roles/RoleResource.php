@@ -30,9 +30,12 @@ use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Unique;
 use Override;
+use Spatie\Permission\Exceptions\GuardDoesNotMatch;
 use Spatie\Permission\Models\Role;
 
 class RoleResource extends Resource
@@ -65,10 +68,20 @@ class RoleResource extends Resource
                                     ->maxLength(255),
 
                                 TextInput::make('guard_name')
-                                    ->label(__('filament-shield::filament-shield.field.guard_name'))
-                                    ->default(Utils::getFilamentAuthGuard())
-                                    ->nullable()
-                                    ->maxLength(255),
+                                    ->label(fn () => __('admin.role_guard_label'))
+                                    ->default('web')
+                                    ->readOnly()
+                                    ->afterStateHydrated(function (TextInput $component, mixed $state, string $operation): void {
+                                        if ($operation !== 'view' && $state !== 'web') {
+                                            $component->state('web');
+                                        }
+                                    })
+                                    ->in(['web'])
+                                    ->dehydrateStateUsing(fn () => 'web')
+                                    ->helperText(fn (?Role $record): string => ($record && $record->guard_name !== 'web')
+                                        ? __('admin.role_guard_legacy_warning', ['current' => filled($record->guard_name) ? $record->guard_name : 'empty'])
+                                        : __('admin.role_guard_helper'))
+                                    ->required(),
 
                                 Select::make(config('permission.column_names.team_foreign_key'))
                                     ->label(__('filament-shield::filament-shield.field.team'))
@@ -102,7 +115,7 @@ class RoleResource extends Resource
                             ->options(fn (?Role $record): array => static::getAssignableUserOptions($record))
                             ->afterStateHydrated(function (Select $component, ?Role $record): void {
                                 if ($record) {
-                                    $component->state($record->users()->pluck('users.id')->all());
+                                    $component->state(static::getRoleUserIds($record));
                                 }
                             })
                             ->helperText(fn () => __('admin.assign_existing_users_helper')),
@@ -125,13 +138,95 @@ class RoleResource extends Resource
     }
 
     /**
+     * Hydrate assigned permission checkboxes without throwing GuardDoesNotMatch on legacy empty/custom guard roles.
+     */
+    public static function setPermissionStateForRecordPermissions(\Filament\Schemas\Components\Component $component, string $operation, array $permissions, ?Model $record): void
+    {
+        if (! in_array($operation, ['edit', 'view'], true) || blank($record)) {
+            return;
+        }
+
+        if ($component->isVisible() && $permissions !== []) {
+            $assigned = $record->permissions->pluck('name')->all();
+
+            $component->state(
+                collect($permissions)
+                    ->filter(function ($value, $key) use ($record, $assigned): bool {
+                        if (in_array($key, $assigned, true)) {
+                            return true;
+                        }
+
+                        try {
+                            return $record->checkPermissionTo($key);
+                        } catch (GuardDoesNotMatch) {
+                            return false;
+                        }
+                    })
+                    ->keys()
+                    ->toArray()
+            );
+        }
+    }
+
+    /**
+     * Query user IDs assigned to a role directly via pivot table (guard-agnostic).
+     *
+     * @return array<int, int>
+     */
+    public static function getRoleUserIds(Role $role): array
+    {
+        $table = config('permission.table_names.model_has_roles', 'model_has_roles');
+        $rolePivotKey = config('permission.column_names.role_pivot_key') ?: 'role_id';
+        $morphKey = config('permission.column_names.model_morph_key', 'model_id');
+
+        return DB::table($table)
+            ->where($rolePivotKey, $role->getKey())
+            ->where('model_type', (new User())->getMorphClass())
+            ->pluck($morphKey)
+            ->map(fn ($id): int => (int) $id)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Assign a role to users, falling back cleanly when a legacy role uses an unconfigured guard.
+     *
+     * @param  iterable<int, User>  $users
+     */
+    public static function assignUsersToRole(Role $role, iterable $users): void
+    {
+        foreach ($users as $user) {
+            if ($role->guard_name === Utils::getFilamentAuthGuard()) {
+                if (! $user->hasRole($role)) {
+                    $user->assignRole($role);
+                }
+
+                continue;
+            }
+
+            $role->users()->syncWithoutDetaching([$user->getKey()]);
+        }
+    }
+
+    public static function removeUserFromRole(Role $role, User $user): void
+    {
+        if ($role->guard_name === Utils::getFilamentAuthGuard()) {
+            $user->removeRole($role);
+
+            return;
+        }
+
+        $role->users()->detach($user->getKey());
+    }
+
+    /**
      * Build searchable options for existing dashboard users (plus anyone already holding this role).
      *
      * @return array<int, string>
      */
     public static function getAssignableUserOptions(?Role $record = null, array $excludeIds = []): array
     {
-        $assignedIds = $record ? $record->users()->pluck('users.id')->all() : [];
+        $assignedIds = $record ? static::getRoleUserIds($record) : [];
 
         return User::query()
             ->when($excludeIds !== [], fn ($q) => $q->whereNotIn('id', $excludeIds))
@@ -219,7 +314,7 @@ class RoleResource extends Resource
         $user->email_verified_at = now();
         $user->save();
 
-        $user->assignRole($role);
+        static::assignUsersToRole($role, [$user]);
 
         return $user;
     }
@@ -236,8 +331,8 @@ class RoleResource extends Resource
                     ->searchable(),
                 TextColumn::make('guard_name')
                     ->badge()
-                    ->color('warning')
-                    ->label(__('filament-shield::filament-shield.column.guard_name')),
+                    ->color(fn (?string $state): string => $state === 'web' ? 'info' : 'danger')
+                    ->label(fn () => __('admin.role_guard_label')),
                 TextColumn::make('team.name')
                     ->default('Global')
                     ->badge()
@@ -253,7 +348,7 @@ class RoleResource extends Resource
                 TextColumn::make('users_count')
                     ->badge()
                     ->label(fn () => __('admin.role_assigned_users_count'))
-                    ->counts('users')
+                    ->state(fn (Role $record): int => count(static::getRoleUserIds($record)))
                     ->color('info'),
                 TextColumn::make('updated_at')
                     ->label(__('filament-shield::filament-shield.column.updated_at'))
