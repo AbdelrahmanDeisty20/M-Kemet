@@ -535,14 +535,23 @@ class ProfessionAndUserProfileResourceTest extends TestCase
             'is_approved'   => false,
         ]);
 
-        // Candidate view renders single-image PDF link and batch "All Images PDF" button
-        $this->get("/admin/user-profiles/{$profile->id}")
-            ->assertOk()
+        // Candidate view renders single-image PDF link and batch "All Images PDF" button without SPA wire:navigate interception
+        $viewResponse = $this->get("/admin/user-profiles/{$profile->id}");
+        $viewResponse->assertOk()
             ->assertSee('تحميل PDF')
             ->assertSee('تحميل جميع الصور PDF')
             ->assertSee(route('admin.documents.pdf', $photoDoc))
             ->assertSee(route('admin.documents.pdf', $idDoc))
             ->assertSee(route('admin.user-profiles.images-pdf', $profile));
+
+        $batchUrl = route('admin.user-profiles.images-pdf', $profile);
+        $singleUrl = route('admin.documents.pdf', $photoDoc);
+        $this->assertFalse(\Filament\Support\Facades\FilamentView::hasSpaMode($batchUrl));
+        $this->assertFalse(\Filament\Support\Facades\FilamentView::hasSpaMode($singleUrl));
+
+        $html = $viewResponse->getContent();
+        $this->assertMatchesRegularExpression('/<a[^>]*href="' . preg_quote($batchUrl, '/') . '"[^>]*download="candidate_' . $profile->id . '_documents\.pdf"/s', $html);
+        $this->assertDoesNotMatchRegularExpression('/<a[^>]*href="' . preg_quote($batchUrl, '/') . '"[^>]*wire:navigate/s', $html);
 
         // Rendered PDF template puts Arabic label right beside the image
         $renderedHtml = view('pdf.candidate-documents', [

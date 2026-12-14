@@ -50,8 +50,11 @@ class CandidateDocumentPdfController extends Controller
     protected function pdfResponse(array $pdf): Response
     {
         return response($pdf['content'], 200, [
-            'Content-Type'        => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $pdf['filename'] . '"',
+            'Content-Type'           => 'application/pdf',
+            'Content-Disposition'    => 'attachment; filename="' . $pdf['filename'] . '"',
+            'Content-Length'         => (string) strlen($pdf['content']),
+            'Cache-Control'          => 'private, no-transform, no-store, must-revalidate',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 }

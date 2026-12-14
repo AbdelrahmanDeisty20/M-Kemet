@@ -18,10 +18,10 @@
             <a href="{{ $doc->admin_file_url }}" target="_blank" class="mk-media-btn-primary">
                 {{ __('admin.open_full_image') }}
             </a>
-            <a href="{{ $doc->admin_download_url }}" class="mk-media-btn-secondary">
+            <a href="{{ $doc->admin_download_url }}" download class="mk-media-btn-secondary">
                 {{ __('admin.download_image') }}
             </a>
-            <a href="{{ $doc->admin_pdf_url }}" class="mk-media-btn-secondary">
+            <a href="{{ $doc->admin_pdf_url }}" download class="mk-media-btn-secondary">
                 {{ __('admin.download_as_pdf') }}
             </a>
         </div>
@@ -36,7 +36,7 @@
             <a href="{{ $doc->admin_file_url }}" target="_blank" class="mk-media-btn-primary">
                 {{ __('admin.open_pdf') }}
             </a>
-            <a href="{{ $doc->admin_download_url }}" class="mk-media-btn-secondary">
+            <a href="{{ $doc->admin_download_url }}" download class="mk-media-btn-secondary">
                 {{ __('admin.download_file') }}
             </a>
         </div>
@@ -45,7 +45,7 @@
             <span dir="ltr" class="mk-media-title">{{ basename($doc->file_path) }}</span>
             <div class="mk-media-actions" style="flex-shrink: 0;">
                 <a href="{{ $doc->admin_file_url }}" target="_blank" class="mk-media-btn-primary">{{ __('admin.open_file') }}</a>
-                <a href="{{ $doc->admin_download_url }}" class="mk-media-btn-secondary">{{ __('admin.download_file') }}</a>
+                <a href="{{ $doc->admin_download_url }}" download class="mk-media-btn-secondary">{{ __('admin.download_file') }}</a>
             </div>
         </div>
     @endif

@@ -314,7 +314,10 @@ class UserProfileInfolist
                                     ->color('primary')
                                     ->outlined()
                                     ->visible(fn (?UserProfile $record): bool => $record?->hasImageDocuments() ?? false)
-                                    ->url(fn (UserProfile $record): string => route('admin.user-profiles.images-pdf', $record)),
+                                    ->url(fn (UserProfile $record): string => route('admin.user-profiles.images-pdf', $record))
+                                    ->extraAttributes(fn (UserProfile $record): array => [
+                                        'download' => "candidate_{$record->id}_documents.pdf",
+                                    ]),
                             ])
                             ->schema([
                                 TextEntry::make('no_documents_notice')

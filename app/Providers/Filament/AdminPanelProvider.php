@@ -41,6 +41,14 @@ class AdminPanelProvider extends PanelProvider
             ->maxContentWidth(Width::Full)
             ->sidebarCollapsibleOnDesktop()
             ->spa()
+            ->spaUrlExceptions([
+                '*/admin/documents/*/pdf*',
+                '*/admin/documents/*/download*',
+                '*/admin/documents/*/file*',
+                '*/admin/videos/*/download*',
+                '*/admin/videos/*/stream*',
+                '*/admin/user-profiles/*/images-pdf*',
+            ])
             ->colors([
                 'primary' => Color::Sky,
                 'gray'    => Color::Slate,
