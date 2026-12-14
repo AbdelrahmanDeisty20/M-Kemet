@@ -149,20 +149,12 @@ class UserProfileForm
                                 'rejected' => __('admin.status_rejected'),
                             ])
                             ->default('pending')
-                            ->helperText(fn (?UserProfile $record, string $operation): ?string => $operation === 'edit' && $record && ! $record->hasUploadedFiles()
-                                ? __('admin.cannot_decide_without_files')
+                            ->helperText(fn (?UserProfile $record, string $operation): ?string => $operation === 'edit' && $record && $record->status !== 'approved' && ! $record->hasUploadedFiles()
+                                ? __('admin.cannot_approve_without_files')
                                 : null)
                             ->rule(fn (?UserProfile $record, string $operation): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record, $operation): void {
-                                if (
-                                    $operation === 'edit'
-                                    && $record
-                                    && ! $record->hasUploadedFiles()
-                                    && in_array($value, ['approved', 'rejected'], true)
-                                    && $value !== $record->status
-                                ) {
-                                    $fail($value === 'approved'
-                                        ? __('admin.cannot_approve_without_files')
-                                        : __('admin.cannot_reject_without_files'));
+                                if ($operation === 'edit' && $value === 'approved' && $record && $record->status !== 'approved' && ! $record->hasUploadedFiles()) {
+                                    $fail(__('admin.cannot_approve_without_files'));
                                 }
                             })
                             ->live()

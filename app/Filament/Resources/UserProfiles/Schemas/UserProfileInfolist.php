@@ -151,10 +151,6 @@ class UserProfileInfolist
                                             ->color('gray')
                                             ->link()
                                             ->visible(fn (?UserProfile $record): bool => ($record?->status ?? 'pending') === 'pending')
-                                            ->disabled(fn (?UserProfile $record): bool => ! ($record?->hasUploadedFiles() ?? false))
-                                            ->tooltip(fn (?UserProfile $record): ?string => ($record?->hasUploadedFiles() ?? false)
-                                                ? null
-                                                : __('admin.cannot_decide_without_files'))
                                             ->schema([
                                                 Select::make('status')
                                                     ->label(fn () => __('admin.new_candidate_status'))
@@ -164,6 +160,9 @@ class UserProfileInfolist
                                                         'rejected' => __('admin.status_rejected'),
                                                     ])
                                                     ->default(fn (UserProfile $record) => $record->status ?? 'pending')
+                                                    ->helperText(fn (?UserProfile $record): ?string => ! ($record?->hasUploadedFiles() ?? false)
+                                                        ? __('admin.cannot_approve_without_files')
+                                                        : null)
                                                     ->required()
                                                     ->live(),
                                                 TextInput::make('rejection_reason')
@@ -173,11 +172,9 @@ class UserProfileInfolist
                                                     ->required(fn (Get $get): bool => $get('status') === 'rejected'),
                                             ])
                                             ->action(function (UserProfile $record, array $data): void {
-                                                if (in_array($data['status'], ['approved', 'rejected'], true) && ! $record->hasUploadedFiles()) {
+                                                if ($data['status'] === 'approved' && ! $record->hasUploadedFiles()) {
                                                     Notification::make()
-                                                        ->title($data['status'] === 'approved'
-                                                            ? __('admin.cannot_approve_without_files')
-                                                            : __('admin.cannot_reject_without_files'))
+                                                        ->title(__('admin.cannot_approve_without_files'))
                                                         ->danger()
                                                         ->send();
 

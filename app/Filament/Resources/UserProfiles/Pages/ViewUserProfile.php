@@ -113,10 +113,6 @@ class ViewUserProfile extends ViewRecord
                 ->label(fn () => __('admin.review_reject_action'))
                 ->color('gray')
                 ->outlined()
-                ->disabled(fn (): bool => ! ($this->getRecord()?->hasUploadedFiles() ?? false))
-                ->tooltip(fn (): ?string => ($this->getRecord()?->hasUploadedFiles() ?? false)
-                    ? null
-                    : __('admin.cannot_reject_without_files'))
                 ->modalHeading(fn () => __('admin.reject_partial_heading'))
                 ->modalDescription(fn () => __('admin.reject_partial_desc'))
                 ->visible(fn () => filled($this->getRecord()?->user_id) && !in_array($this->getRecord()?->status, ['approved', 'rejected'], true))
@@ -172,7 +168,7 @@ class ViewUserProfile extends ViewRecord
                     $profile = $this->getRecord();
                     $user = $profile->user;
 
-                    if (!$user || ! $this->ensureHasUploadedFiles($profile, 'admin.cannot_reject_without_files')) {
+                    if (!$user) {
                         return;
                     }
 

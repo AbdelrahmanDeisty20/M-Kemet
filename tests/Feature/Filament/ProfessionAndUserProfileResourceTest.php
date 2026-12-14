@@ -359,10 +359,11 @@ class ProfessionAndUserProfileResourceTest extends TestCase
             'status'  => 'pending',
         ]);
 
-        // 1. Without any uploaded documents or video: approve_all & reject_partial are disabled, and EditUserProfile rejects both approved & rejected
+        // 1. Without any uploaded documents or video: approve_all is disabled while reject_partial remains enabled with reason,
+        // and EditUserProfile blocks approved while allowing rejection with reason
         Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
             ->assertActionDisabled('approve_all')
-            ->assertActionDisabled('reject_partial');
+            ->assertActionEnabled('reject_partial');
 
         Livewire::test(EditUserProfile::class, ['record' => $profile->getRouteKey()])
             ->fillForm([
@@ -371,15 +372,17 @@ class ProfessionAndUserProfileResourceTest extends TestCase
             ->call('save')
             ->assertHasFormErrors(['status']);
 
-        Livewire::test(EditUserProfile::class, ['record' => $profile->getRouteKey()])
-            ->fillForm([
-                'status'           => 'rejected',
-                'rejection_reason' => 'لا توجد ملفات',
+        Livewire::test(ViewUserProfile::class, ['record' => $profile->id])
+            ->callAction('reject_partial', data: [
+                'profile_reason' => 'يرجى رفع المستندات المطلوبة للمراجعة',
             ])
-            ->call('save')
-            ->assertHasFormErrors(['status']);
+            ->assertRedirect();
 
-        $this->assertSame('pending', $profile->fresh()->status);
+        $this->assertSame('rejected', $profile->fresh()->status);
+        $this->assertSame('يرجى رفع المستندات المطلوبة للمراجعة', $profile->fresh()->rejection_reason);
+
+        // Reset back to pending before testing uploads and approval
+        $profile->update(['status' => 'pending', 'rejection_reason' => null]);
 
         // 2. Uploading multiple files for the same candidate via API sends ONLY 1 unified unread dashboard notification
         auth()->guard('web')->logout();
@@ -469,7 +472,7 @@ class ProfessionAndUserProfileResourceTest extends TestCase
             ->assertActionVisible('approve_all')
             ->assertActionDisabled('approve_all')
             ->assertActionVisible('reject_partial')
-            ->assertActionDisabled('reject_partial');
+            ->assertActionEnabled('reject_partial');
     }
 
     public function test_admin_can_download_single_image_and_all_candidate_images_as_pdf(): void
