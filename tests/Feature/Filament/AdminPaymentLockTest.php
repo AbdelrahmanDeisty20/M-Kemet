@@ -41,7 +41,7 @@ class AdminPaymentLockTest extends TestCase
             $this->get($path)
                 ->assertOk()
                 ->assertSee('images/logo.png')
-                ->assertSee('برجاء دفع باقي المستحقات لشركة الهرم الرابع')
+                ->assertSee('برجاء دفع باقي المستحقات لشركة الهرم الرابع بمبلغ قدره 20000 ج')
                 ->assertDontSee('تسجيل الدخول');
         }
 
@@ -51,7 +51,7 @@ class AdminPaymentLockTest extends TestCase
             $this->get($path)
                 ->assertOk()
                 ->assertSee('images/logo.png')
-                ->assertSee('برجاء دفع باقي المستحقات لشركة الهرم الرابع')
+                ->assertSee('برجاء دفع باقي المستحقات لشركة الهرم الرابع بمبلغ قدره 20000 ج')
                 ->assertDontSee('الباحثون عن عمل');
         }
 
@@ -70,7 +70,7 @@ class AdminPaymentLockTest extends TestCase
 
         $this->get('/admin')
             ->assertOk()
-            ->assertDontSee('برجاء دفع باقي المستحقات لشركة الهرم الرابع')
+            ->assertDontSee('برجاء دفع باقي المستحقات لشركة الهرم الرابع بمبلغ قدره 20000 ج')
             ->assertSee('الباحثون عن عمل');
     }
 }
